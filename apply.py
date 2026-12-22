@@ -67,3 +67,9 @@ internal fun Wordmark(color: Color?) {
 if 'import androidx.compose.ui.unit.sp' not in p.read_text():
     edit(p,'import androidx.compose.ui.unit.dp','import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp')
 edit(k/'components/search/SearchMigration.kt','defaultSearchEngineName = context.components.settings.defaultSearchEngineName,','defaultSearchEngineName = context.components.settings.defaultSearchEngineName.ifBlank { "Google" },')
+p=k/'home/topsites/FenixDefaultTopSitesProvider.kt'
+s=p.read_text()
+i=s.index('    override suspend fun getDefaultTopSites()')
+j=s.index('    private suspend fun topSitesList(',i)
+p.write_text(s[:i]+'    override suspend fun getDefaultTopSites(): List<TopSite.Default> = emptyList()\n\n'+s[j:])
+edit(k/'FenixApplication.kt','logsDebug = Config.channel.isDebug','logsDebug = false')

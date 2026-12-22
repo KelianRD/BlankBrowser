@@ -1,0 +1,32 @@
+# Build and update
+
+The reference workspace uses /workspace/android and a sibling BlankBrowser checkout.
+The pinned 162.0 source archive reports mozilla-release revision
+5edea51bc9616b29e820e8c724a5b003c1db90c1. The prebuilt Gecko artifact is from
+[Mozilla ARM64 opt](https://firefox-ci-tc.services.mozilla.com/tasks/I04qN2s-RIqJJKme3uTPtQ)
+with Git revision e9163f3c06f1eb6c3957737c187d681367db06be.
+Keep both inputs with inputs.sha256. These are separate builds from the same
+release line. Check compatibility again when updating.
+
+Use the supplied Linux toolchain layout in activate with JDK 25.0.5.1, Gradle
+9.9.1, AGP 9.5.1, SDK and build tools 37, Rust 1.100, Python 3 and Mozilla's
+Android build prerequisites. The Firefox archive contains dependency catalogs.
+bootstrap.sh documents artifact-mode staging for a provisioned builder. It
+requires network access and cached or available Mozilla CI artifacts. A clean
+bootstrap has not been tested. On the staged builder run `bash build.sh`.
+Use online Gradle resolution by removing --offline for an empty cache.
+Only distribute the verified ARM64 output. The other splits lack this engine.
+
+The debug source set provides an unminified developer channel with release
+LeakCanary stub, debugging off, separate signing and no release lint gate.
+Run lint separately with Google Maven available. Review debug-only resources,
+logging and developer controls before production distribution.
+
+## Signing
+key.sh creates a random password and RSA PKCS12 under the activated HOME in
+.blank with owner-only permissions. Both files are required for updates. Back up
+the directory in a private secret store before retiring the workspace. Do not
+put it in Git, CI artifacts or downloads. Loss of the key prevents in-place updates.
+Use the same application ID, increase versionCode and check the signing certificate
+against the first build before releasing. If the key is missing on an update
+builder, restore it before running build.sh.
