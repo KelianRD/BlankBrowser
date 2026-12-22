@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 set -eo pipefail
+script_root=$(dirname "$(realpath "$0")")
 cd /workspace/android
-source ./activate
+source "$script_root/activate"
 p=firefox-162.0/obj-android/gradle/build/mobile/android/fenix/app/outputs/apk/debug/fenix-arm64-v8a-debug.apk
 apksigner verify --verbose "$p"
+cert=$(apksigner verify --print-certs "$p" | awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}')
+test "$cert" = "$(cat "$script_root/certificate.sha256")"
+echo "Signing certificate SHA-256 $cert"
 zipalign -c -P 16 4 "$p"
 aapt dump badging "$p" >/tmp/badging.txt
 grep -E "^package:|^native-code|^application-label:|^targetSdkVersion|^sdkVersion" /tmp/badging.txt

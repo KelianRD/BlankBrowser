@@ -30,3 +30,15 @@ put it in Git, CI artifacts or downloads. Loss of the key prevents in-place upda
 Use the same application ID, increase versionCode and check the signing certificate
 against the first build before releasing. If the key is missing on an update
 builder, restore it before running build.sh.
+
+The original certificate digest is pinned in certificate.sha256. key.sh refuses
+to create a replacement while that pin exists. An independent developer making
+a separate app can remove the pin in a separate checkout, generate a fresh
+identity with key.sh, and pin the SHA-256 digest of the new certificate (lowercase
+hex, no colons). Such a build cannot update the personal APK.
+
+The downloadable source bundle contains the original archive, engine artifact,
+overlay.zip (this repository) and BlankBrowser-Fenix.zip (the applied app sources).
+Extract the two pinned inputs under /workspace/android and the overlay into
+/workspace/BlankBrowser. The bootstrap process uses the original archive and
+apply.py. The app snapshot is provided for review.
