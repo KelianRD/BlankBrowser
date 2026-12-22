@@ -1,0 +1,21 @@
+gradle.beforeProject { p ->
+    if (p.path == ':fenix') {
+        p.pluginManager.withPlugin('com.android.application') {
+            p.androidComponents.finalizeDsl { dsl ->
+                dsl.defaultConfig.applicationId = 'com.blank.browser'
+                def variant = dsl.buildTypes.getByName('debug')
+                variant.applicationIdSuffix = ''
+                variant.debuggable = false
+                dsl.lint.checkReleaseBuilds = false
+                def dir = new File(System.getenv('HOME'), '.blank')
+                variant.signingConfig = dsl.signingConfigs.create('personal') {
+                    storeFile = new File(dir,'update.p12')
+                    storePassword = new File(dir,'password').text.trim()
+                    keyAlias = 'blank'
+                    keyPassword = storePassword
+                }
+            }
+        }
+        p.configurations.configureEach { exclude group: 'com.squareup.leakcanary' }
+    }
+}

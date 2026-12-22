@@ -1,0 +1,69 @@
+"""Apply the Blank overlay to a fresh Firefox 162.0 tree."""
+from pathlib import Path
+import re,sys,shutil
+root=Path(sys.argv[1])
+assert '5edea51bc9616b29e820e8c724a5b003c1db90c1' in (root/'sourcestamp.txt').read_text()
+src=root/'mobile/android/fenix/app/src'
+k=src/'main/java/org/mozilla/fenix'
+debug=src/'debug'
+leak='java/org/mozilla/fenix/LeakCanarySetup.kt'
+shutil.copy(src/'release'/leak,debug/leak)
+res=debug/'res'
+(res/'values/blank.xml').write_text('<resources><string name="app_name" translatable="false">Blank Browser</string></resources>\n')
+def edit(path,old,new):
+    s=path.read_text()
+    if old in s: path.write_text(s.replace(old,new))
+    else: assert new in s,path
+edit(res/'values/colors.xml','#9C7AC5','#17191D')
+(res/'drawable/ic_launcher_foreground.xml').write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android"
+ android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+ <path android:strokeColor="#FFFFFFFF" android:strokeWidth="6" android:strokeLineCap="round"
+ android:pathData="M71,37 A24,24 0,1 0,71 71 L71,54 L54,54"/>
+</vector>""".replace('L71,54 L54,54','M71,37 L71,71'))
+for path in (res/'mipmap-anydpi').glob('*.xml'):
+    if 'monochrome' not in path.read_text():
+        edit(path,'</adaptive-icon>','    <monochrome android:drawable="@drawable/ic_launcher_foreground"/>\n</adaptive-icon>')
+p=k/'utils/Settings.kt'
+s=p.read_text()
+for value,names in [
+ ('true','tabGroupsEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled tabGroupsStripEnabled showTabGroupsInMenu hideCollectionsUi enableHomepageAsNewTab enableHomepageSearchBar suppressSponsoredTopSitesEnabled showTopSitesFeature'),
+ ('false','shouldUseBottomToolbar shouldUseExpandedToolbar isTelemetryEnabled showRecentTabsFeature showPrivacyReportFeature showContileFeature showHomepageWeatherWidget enableHomepageWrexhamWidget enableHomepageTrendingRecentSearch continuousOnboardingFeatureEnabled showPocketRecommendationsFeature showPocketSponsoredStories showSponsoredSuggestions'),
+ ('ShortcutType.HOMEPAGE.value','toolbarSimpleShortcutKey')]:
+    for name in names.split():
+        i=re.search(r' (?:var|val) '+name+r'[: ]',s).start()
+        j=s.index('\n        )',i)
+        block,n=re.subn(r'(default(?:Value)? = )(.*),',lambda m:m[1]+('{ '+value+' }' if '{' in m[2] else value)+',',s[i:j],count=1)
+        assert n,name
+        s=s[:i]+block+s[j:]
+s=re.sub(r'default = \{\n                FxNimbus.features.setupChecklist.*?\n            \},','default = { false },',s,flags=re.S)
+s=s.replace('onboardingFeatureEnabled = FeatureFlags.onboardingFeatureEnabled','onboardingFeatureEnabled = false')
+p.write_text(s)
+edit(k/'components/FxaServer.kt','"a2270f727f45f648"','"blank-unregistered"')
+p=k/'components/accounts/EntrypointTrackingAuthFeature.kt'
+s=p.read_text()
+s=re.sub(r'        settings.lastAuthFlowEntrypoint = .*\n        feature.begin.*','        android.widget.Toast.makeText(context, "Sync is unavailable in Blank Browser", android.widget.Toast.LENGTH_LONG).show()',s)
+p.write_text(s)
+p=k/'home/ui/WordmarkAndLogo.kt'
+s=p.read_text().split('@Composable\ninternal fun Logo()')[0]
+p.write_text(s+'''@Composable
+internal fun Logo() {
+    androidx.compose.foundation.layout.Spacer(Modifier.height(LOGO_HEIGHT))
+}
+
+@Composable
+internal fun Wordmark(color: Color?) {
+    androidx.compose.foundation.text.BasicText(
+        text = "Blank",
+        style = androidx.compose.ui.text.TextStyle(
+            color = color ?: if (androidx.compose.foundation.isSystemInDarkTheme()) Color.White else Color.Black,
+            fontSize = 34.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            letterSpacing = (-1).sp,
+        ),
+        modifier = Modifier.semantics { testTag = HOMEPAGE_WORDMARK_TEXT },
+    )
+}
+'''.replace('34.sp','34.sp'))
+if 'import androidx.compose.ui.unit.sp' not in p.read_text():
+    edit(p,'import androidx.compose.ui.unit.dp','import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp')
+edit(k/'components/search/SearchMigration.kt','defaultSearchEngineName = context.components.settings.defaultSearchEngineName,','defaultSearchEngineName = context.components.settings.defaultSearchEngineName.ifBlank { "Google" },')

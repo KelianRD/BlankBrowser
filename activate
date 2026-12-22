@@ -1,0 +1,8 @@
+export HOME=/workspace/android/home ANDROID_HOME=/workspace/android/sdk JAVA_HOME=/workspace/android/jdk-25.0.5.1
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/37.0.0:$PATH"
+export GRADLE_USER_HOME=$HOME/.gradle ANDROID_USER_HOME=$HOME/.android
+export JAVA_TOOL_OPTIONS="-Duser.home=$HOME $(python3 -c 'import os,urllib.parse as u;p=u.urlsplit(os.environ.get("HTTPS_PROXY",""));print(" ".join(f"-D{s}.proxyHost={p.hostname} -D{s}.proxyPort={p.port}" for s in ("https","http")) if p.hostname else "")') -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts"
+export PATH="/workspace/android/rust/bin:/workspace/android/host-tools/debug:$PATH"
+export PATH="/workspace/android/opt/gradle/bin:$PATH"
+export MOZ_ARTIFACT_FILE=/workspace/android/target.maven.zip
+export GRADLE_OPTS="$JAVA_TOOL_OPTIONS -Dorg.gradle.workers.max=4"
