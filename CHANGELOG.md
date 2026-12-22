@@ -20,3 +20,11 @@
 - Use the top address bar for homepage search by default.
 - Repair the package targets of launcher shortcuts and add Startup report.
 - Keep short local startup markers and exception frame names in private app storage.
+
+# Build 4 (1.0.4)
+
+- Pair the GeckoView Java classes with the 162.0.2 native engine and resources.
+- Use Android native crash diagnostics instead of Gecko's signal handling
+  and disable automatic developer-channel engine debug logs.
+- Read signal code and up to ten library-relative frames from the newest main
+  process native crash when Android provides a tombstone. No trace uploads.

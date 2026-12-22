@@ -31,7 +31,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
  print(len(libs),'ARM64 libraries verified')
 PY
 sha256sum "$p"
-grep -q "versionCode='3'" /tmp/badging.txt
+grep -q "versionCode='4'" /tmp/badging.txt
 python3 - "$p" <<'PY'
 import sys,zipfile,io
 with zipfile.ZipFile('target.maven.zip') as archive, zipfile.ZipFile(sys.argv[1]) as apk:
@@ -41,4 +41,19 @@ with zipfile.ZipFile('target.maven.zip') as archive, zipfile.ZipFile(sys.argv[1]
                 assert apk.read(name.replace('jni/', 'lib/')) == aar.read(name),name
         assert apk.getinfo('assets/omni.ja').compress_type == zipfile.ZIP_STORED
 print('Gecko resources and native libraries match the same AAR')
+PY
+python3 - "$p" <<'PY'
+import sys,zipfile,glob
+jar=glob.glob('firefox-162.0/obj-android/gradle/build/mobile/android/geckoview/intermediates/runtime_library_classes_dir/debug/*')[0]
+from pathlib import Path
+with zipfile.ZipFile('blank-geckoview.jar') as engine:
+    classes=[n for n in engine.namelist() if n.endswith('.class')]
+    assert len(classes)==1281
+    for name in classes:
+        assert (Path(jar)/name).read_bytes()==engine.read(name),name
+with zipfile.ZipFile(sys.argv[1]) as apk:
+    dex=[apk.read(n) for n in apk.namelist() if n.endswith('.dex') and '/' not in n]
+    for marker in (b'20261218144139',b'MOZ_DISABLE_SIG_HANDLER=1',b'NativeReport;'):
+        assert any(marker in d for d in dex),marker
+print('1281 paired GeckoView classes and APK runtime markers verified')
 PY

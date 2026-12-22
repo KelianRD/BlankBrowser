@@ -10,7 +10,7 @@ import java.util.*;
 /** On-device diagnostics only. No URLs, messages, argument values or device identifiers. */
 public final class StartupReport extends Activity {
     private static long start;
-    private static final String FILE = "blank-launch-v3";
+    private static final String FILE = "blank-launch-v4";
     public static void install(Context context) {
         start = SystemClock.elapsedRealtime();
         mark(context, "Application started");
@@ -56,7 +56,7 @@ public final class StartupReport extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        StringBuilder text=new StringBuilder("Blank Browser · Build 3\n\nLast startup\n");
+        StringBuilder text=new StringBuilder("Blank Browser · Build 4\n\nLast startup\n");
         try (BufferedReader in=new BufferedReader(new InputStreamReader(openFileInput(FILE)))) {
             String line;
             while ((line=in.readLine())!=null && text.length()<2500) text.append(line).append("\n");
@@ -71,6 +71,14 @@ public final class StartupReport extends Activity {
                     text.append(android.text.format.DateFormat.format("HH:mm:ss", info.getTimestamp()))
                         .append("  ").append(reason(info.getReason())).append(" (")
                         .append(info.getStatus()).append(")\n");
+                    if (count==0 && Build.VERSION.SDK_INT>=31 &&
+                            info.getReason()==ApplicationExitInfo.REASON_CRASH_NATIVE) {
+                        try (InputStream trace=info.getTraceInputStream()) {
+                            if (trace!=null) text.append(NativeReport.decode(trace));
+                        } catch (IOException | RuntimeException ignored) {
+                            text.append("Native frames unavailable\n");
+                        }
+                    }
                     if (++count==4) break;
                 }
                 if (count==0) text.append("No recent process exit recorded.\n");

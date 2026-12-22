@@ -3,8 +3,8 @@ gradle.beforeProject { p ->
         p.pluginManager.withPlugin('com.android.application') {
             p.androidComponents.finalizeDsl { dsl ->
                 dsl.defaultConfig.applicationId = 'com.blank.browser'
-                dsl.defaultConfig.versionCode = 3
-                dsl.defaultConfig.versionName = '1.0.3'
+                dsl.defaultConfig.versionCode = 4
+                dsl.defaultConfig.versionName = '1.0.4'
                 def variant = dsl.buildTypes.getByName('debug')
                 variant.applicationIdSuffix = ''
                 variant.debuggable = false
@@ -19,5 +19,31 @@ gradle.beforeProject { p ->
             }
         }
         p.configurations.configureEach { exclude group: 'com.squareup.leakcanary' }
+    }
+}
+
+// Keep Fenix's project dependency graph while packaging the complete pinned
+// GeckoView class set. Refuse mismatched class lists on future rebases.
+gradle.beforeProject { p ->
+    if (p.path == ':geckoview') {
+        p.tasks.withType(JavaCompile).configureEach { task ->
+            if (task.name == 'compileDebugJavaWithJavac') {
+                def jar = new File('/workspace/android/blank-geckoview.jar')
+                task.inputs.file(jar)
+                task.options.incremental = false
+                task.doLast {
+                    def out = task.destinationDirectory.get().asFile
+                    def classes = p.zipTree(jar).matching { include '**/*.class' }
+                    def paths = [] as Set
+                    classes.visit { if (!it.directory) paths.add(it.path) }
+                    def local = [] as Set
+                    p.fileTree(out).matching { include '**/*.class' }.visit {
+                        if (!it.directory) local.add(it.path)
+                    }
+                    if (paths != local) throw new GradleException("GeckoView API class sets differ")
+                    p.copy { from classes; into out }
+                }
+            }
+        }
     }
 }

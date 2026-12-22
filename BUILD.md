@@ -42,3 +42,12 @@ overlay.zip (this repository) and BlankBrowser-Fenix.zip (the applied app source
 Extract the two pinned inputs under /workspace/android and the overlay into
 /workspace/BlankBrowser. The bootstrap process uses the original archive and
 apply.py. The app snapshot is provided for review.
+
+## Build 4 engine pairing
+The Java frontend remains the Fenix 162.0 overlay. The engine is GeckoView
+162.0.2 (20261218144139). apply.py extracts classes.jar from the same
+SHA-256-pinned ARM64 AAR used for native code and omni.ja. The Gradle hook
+checks class-set equality and supplies those classes at the GeckoView Java
+compile output before DEX generation. verify.sh compares all runtime class
+files and checks build markers inside the APK. Review the class count and
+markers when rebasing. This pin does not imply official Firefox distribution.

@@ -7,7 +7,7 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-3.apk to the phone. Open it in Files, allow installation
+Transfer BlankBrowser-4.apk to the phone. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
 Apps → Default apps → Browser app → Blank Browser. Existing Firefox data stays

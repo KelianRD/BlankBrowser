@@ -128,3 +128,17 @@ if 'blank_report' not in p.read_text():
     <shortcut
         android:shortcutId="password_manager"''')
 shutil.copy(Path(__file__).with_name('StartupReportTest.kt'), src/'test/java/org/mozilla/fenix/StartupReportTest.kt')
+
+# Use Mozilla's paired bytecode as well as native libraries and omni.ja.
+with zipfile.ZipFile(io.BytesIO(artifact)) as outer:
+    with zipfile.ZipFile(io.BytesIO(outer.read(outer.namelist()[0]))) as engine:
+        (root.parent/'blank-geckoview.jar').write_bytes(engine.read('classes.jar'))
+provider=k/'gecko/GeckoProvider.kt'
+edit(provider,'.crashHandler(CrashHandlerService::class.java)', '''.crashHandler(null)
+                .extras(android.os.Bundle().apply {
+                    putString("env0", "MOZ_DISABLE_SIG_HANDLER=1")
+                    putString("env1", "MOZ_CRASHREPORTER_DISABLE=1")
+                })''')
+edit(provider,'.debugLogging(Config.channel.isDebug || context.components.settings.enableGeckoLogs)',
+     '.debugLogging(context.components.settings.enableGeckoLogs)')
+shutil.copy(Path(__file__).with_name('NativeReport.java'), k/'NativeReport.java')

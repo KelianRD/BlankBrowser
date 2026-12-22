@@ -100,3 +100,22 @@ All 93 selected JVM tests passed, including opening the separate report activity
 in Robolectric and verifying that a synthetic exception is delegated, its message
 excluded and the record replaced on the next launch. These tests do not establish
 whether the device exit is fixed.
+
+## Build 4
+
+Build 3 reported REASON_EXIT_SELF with status 11 after onResume. Gecko's
+toolkit/profile/nsProfileLock.cpp installs a SIGSEGV handler with a fallback
+_exit(signo). The observed status is consistent with that code path, but it
+does not identify the faulting instruction or establish a cause.
+
+Build 4 aligns browser-engine Java, native and resource inputs. All 1281
+runtime class files match the pinned GeckoView AAR. DEX markers, native
+libraries, resource bytes, ZIP integrity, signature continuity with Build 3
+and 16 KiB alignment passed. APK SHA-256
+b12f10ef16b752f1f0ead241fbb1a7f0b97fe31a0ac105bcef21eb62d5ec2ee8.
+No connected device, so native launch and Android tombstone availability
+remain unverified. If it exits again, open Startup report before relaunch.
+
+94 selected JVM tests passed, including a simulated Android native trace with
+two threads, a private path and an abort message. Only the faulting thread's
+library basename, relative offset and numeric signal data appeared.
