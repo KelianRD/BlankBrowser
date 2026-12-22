@@ -60,3 +60,25 @@ middleware tests. They do not measure telemetry traffic. Run bash unit.sh
 on the provisioned builder. A separate bash strip-test.sh run passed seven
 assertions on the compiled reducer including title, selection, immutability,
 clearing and hidden state.
+
+## Build 2 startup investigation
+
+Build 1 closed on launch on the user's device. No connected ARM64 device or crash
+trace was available to reproduce it. The debug channel previously enabled
+StrictMode with a fatal thread policy despite a non-debuggable APK. The new
+configuration follows BuildConfig.DEBUG. Build 1 also combined a locally
+generated omni.ja with a different Gecko build's native libraries. Build 2
+passes byte comparisons against the pinned AAR for both the engine resources
+and all supplied native libraries. Neither change establishes the crash cause.
+
+APK SHA-256 0559bb12e8b8cc471ae17dfb375f66ff44c946a370bf0f32ab46f70047a80357.
+APK signature and certificate comparison with Build 1 passed. Package unchanged,
+versionCode 2, versionName 1.0.2, 20 ARM64 libraries and 16 KB alignment verified.
+The compiled splash vector and launcher foreground have identical SHA-256
+digests. The compiled theme uses the launcher background and zero animation duration.
+
+The initial JVM run exhausted host memory. With a smaller heap 90 of 91
+tests passed. The remaining upstream metrics test expected sponsored suggestions
+on by default. After changing that assertion to verify Blank's disabled default,
+all 91 passed (12 application, 38 HomeActivity, 16 splash and 25 strip tests).
+These simulated tests do not launch the native ARM64 browser on a Pixel.

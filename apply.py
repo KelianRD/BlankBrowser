@@ -73,3 +73,27 @@ i=s.index('    override suspend fun getDefaultTopSites()')
 j=s.index('    private suspend fun topSitesList(',i)
 p.write_text(s[:i]+'    override suspend fun getDefaultTopSites(): List<TopSite.Default> = emptyList()\n\n'+s[j:])
 edit(k/'FenixApplication.kt','logsDebug = Config.channel.isDebug','logsDebug = false')
+
+# Use same neutral glyph on Android's starting window and launcher.
+shutil.copy(res/'drawable/ic_launcher_foreground.xml',res/'drawable/ic_splash_logo.xml')
+edit(src/'main/res/values/styles.xml',
+     'name="windowSplashScreenBackground">@color/fx_mobile_splashscreen_background',
+     'name="windowSplashScreenBackground">@color/ic_launcher_background')
+edit(src/'main/res/values/styles.xml',
+     'name="windowSplashScreenAnimationDuration">12000',
+     'name="windowSplashScreenAnimationDuration">0')
+# Follow the app's actual debuggability for developer-only StrictMode enforcement.
+edit(k/'components/Components.kt','StrictModeManager(\n            Config.channel.isDebug,',
+     'StrictModeManager(\n            org.mozilla.fenix.BuildConfig.DEBUG,')
+# Keep Gecko's packaged JS and startup data paired with its native libraries.
+import zipfile,io,hashlib
+artifact=(root.parent/'target.maven.zip').read_bytes()
+assert hashlib.sha256(artifact).hexdigest()==Path(__file__).with_name('inputs.sha256').read_text().splitlines()[1].split()[0]
+with zipfile.ZipFile(io.BytesIO(artifact)) as outer:
+    with zipfile.ZipFile(io.BytesIO(outer.read('geckoview-arm64-v8a-162.0.20261218144139.aar'))) as engine:
+        (debug/'assets').mkdir(exist_ok=True)
+        (debug/'assets/omni.ja').write_bytes(engine.read('assets/omni.ja'))
+# Check the actual Blank default in the upstream startup metrics test.
+edit(src/'test/java/org/mozilla/fenix/FenixApplicationTest.kt',
+     'assertEquals(true, Preferences.showSponsorSuggestionsEnabled.testGetValue())',
+     'assertEquals(false, Preferences.showSponsorSuggestionsEnabled.testGetValue())')

@@ -6,3 +6,10 @@
 * Enabled Fenix tab groups, strip, drag/drop, reorder and menu controls.
 * Disabled account sign-in, default sponsored surfaces, telemetry defaults,
   stock site backfill and debug log sink output.
+
+# Build 2 (1.0.2)
+
+* Use the Blank launcher glyph on a dark launch background with no splash animation.
+* Gate Fenix's developer-only StrictMode enforcement on the actual debug flag.
+* Package Gecko's omni.ja from the same pinned ARM64 AAR as its native code.
+* Keep the signing identity and increment Android versionCode for in-place updates.

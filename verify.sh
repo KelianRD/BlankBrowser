@@ -31,3 +31,14 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
  print(len(libs),'ARM64 libraries verified')
 PY
 sha256sum "$p"
+grep -q "versionCode='2'" /tmp/badging.txt
+python3 - "$p" <<'PY'
+import sys,zipfile,io
+with zipfile.ZipFile('target.maven.zip') as archive, zipfile.ZipFile(sys.argv[1]) as apk:
+    with zipfile.ZipFile(io.BytesIO(archive.read(archive.namelist()[0]))) as aar:
+        for name in aar.namelist():
+            if name=='assets/omni.ja' or name.endswith('.so'):
+                assert apk.read(name.replace('jni/', 'lib/')) == aar.read(name),name
+        assert apk.getinfo('assets/omni.ja').compress_type == zipfile.ZIP_STORED
+print('Gecko resources and native libraries match the same AAR')
+PY

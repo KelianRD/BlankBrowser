@@ -3,6 +3,8 @@ gradle.beforeProject { p ->
         p.pluginManager.withPlugin('com.android.application') {
             p.androidComponents.finalizeDsl { dsl ->
                 dsl.defaultConfig.applicationId = 'com.blank.browser'
+                dsl.defaultConfig.versionCode = 2
+                dsl.defaultConfig.versionName = '1.0.2'
                 def variant = dsl.buildTypes.getByName('debug')
                 variant.applicationIdSuffix = ''
                 variant.debuggable = false
