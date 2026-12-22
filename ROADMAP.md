@@ -20,5 +20,5 @@ Checked items describe source integration. See TESTING.md for actual test covera
       Replace the disabled entry points and placeholder in components/FxaServer.kt,
       validate account pairing and Sync scopes, then test on isolated profiles.
       Never use Firefox's official credentials. No Sync support in this build.
-- [ ] Run lint and upstream unit tests in CI, performance and security review,
+- [ ] Run lint and broader upstream tests in CI, performance and security review,
       battery benchmarks and Pixel installation/update tests. No hosted runner enabled.

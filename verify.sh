@@ -5,7 +5,7 @@ cd /workspace/android
 source "$script_root/activate"
 p=firefox-162.0/obj-android/gradle/build/mobile/android/fenix/app/outputs/apk/debug/fenix-arm64-v8a-debug.apk
 apksigner verify --verbose "$p"
-cert=$(apksigner verify --print-certs "$p" | awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}')
+cert=$(apksigner verify --print-certs "$p" | awk '/certificate SHA-256 digest:/ {print $NF}')
 test "$cert" = "$(cat "$script_root/certificate.sha256")"
 echo "Signing certificate SHA-256 $cert"
 zipalign -c -P 16 4 "$p"

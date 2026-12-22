@@ -31,3 +31,32 @@ on this build for sensitive credentials before testing.
 5. Exercise downloads, file upload, notifications, reader, PDF, share, translation,
    desktop mode and find. Measure cold start, frame timing, TalkBack navigation,
    large fonts, memory pressure and sustained playback battery use.
+
+## Build 1 APK checks
+
+Gradle fenix:assembleDebug succeeded in 5m45s on the staged builder after
+switching to in-process Kotlin compilation and a bounded heap. The initial
+certificate parser expected a different Android build-tools label. After
+correcting the parser, verify.sh passed against the signed Gradle output.
+
+- File size 155,830,877 bytes. SHA-256
+  `a9a754e0805840bdda7fcde45fdb9cd4c043ccd145e0bf93a64793ecebaed109`.
+- Android package com.blank.browser, label Blank Browser, code 1, min SDK 26,
+  target SDK 37. No application-debuggable flag reported by aapt.
+- One APK v2 signer. Certificate matches certificate.sha256. A simulated missing
+  signing key stopped key.sh without creating a replacement.
+- ZIP CRC check, zipalign -P 16, ARM64 ELF headers and 16 KiB LOAD alignment
+  passed for all 20 libraries. Includes libxul.so, libmegazord.so and omni.ja.
+- DEX contained GeckoRuntime, WebExtensionController, FenixApplication,
+  TabGroupsStrip and the disabled Sync message. Firefox's production client
+  identifier was absent from the DEX scan. These are static checks only.
+
+## JVM tests
+
+After resolving missing test libraries online, all 25 tests under
+org.mozilla.fenix.tabgroups.strip.redux passed with zero failures, errors
+or skips. These include 13 middleware tests, 9 reducer tests and 3 telemetry
+middleware tests. They do not measure telemetry traffic. Run bash unit.sh
+on the provisioned builder. A separate bash strip-test.sh run passed seven
+assertions on the compiled reducer including title, selection, immutability,
+clearing and hidden state.
