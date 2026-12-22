@@ -82,3 +82,21 @@ tests passed. The remaining upstream metrics test expected sponsored suggestions
 on by default. After changing that assertion to verify Blank's disabled default,
 all 91 passed (12 application, 38 HomeActivity, 16 splash and 25 strip tests).
 These simulated tests do not launch the native ARM64 browser on a Pixel.
+
+## Build 3
+
+The supplied recording shows the home UI at 3.3 seconds and a return to the
+app drawer around 4.0 seconds. A process exit and activity backgrounding can
+look identical. The normal launcher action now bypasses the Recents-only
+background path. Its extra is normally sent by the private notification service,
+so the video alone does not establish that this path ran. The optional center
+search layout now defaults off. No phone-side confirmation is available.
+
+Package version 3 (1.0.3), signing certificate continuity with Build 2, native
+alignment, engine resource matching, manifest and static shortcut checks passed.
+SHA-256 2c961a7cf43119c8332a824d8a72983ea8e53306d1046ac343d0b7451ac488ae.
+
+All 93 selected JVM tests passed, including opening the separate report activity
+in Robolectric and verifying that a synthetic exception is delegated, its message
+excluded and the record replaced on the next launch. These tests do not establish
+whether the device exit is fixed.

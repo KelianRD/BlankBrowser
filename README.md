@@ -7,7 +7,7 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-2.apk to the phone. Open it in Files, allow installation
+Transfer BlankBrowser-3.apk to the phone. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
 Apps → Default apps → Browser app → Blank Browser. Existing Firefox data stays
@@ -17,3 +17,11 @@ Read [test coverage](TESTING.md), [implementation checklist](ROADMAP.md)
 and [build notes](BUILD.md). The repository stores the source changes as an
 overlay on pinned Firefox sources. The personal APK and private signing
 material are excluded from this public repository.
+
+## If the home page disappears
+
+Long-press the Blank Browser launcher icon and choose **Startup report** before
+opening the browser again. The separate report process displays the last launch
+markers and recent Android main-process exit codes on Android 11 or later. A
+package update or manual force stop may also appear. The report does not send
+anything. The next main-process start replaces the private startup record.

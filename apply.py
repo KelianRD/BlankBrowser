@@ -26,8 +26,8 @@ for path in (res/'mipmap-anydpi').glob('*.xml'):
 p=k/'utils/Settings.kt'
 s=p.read_text()
 for value,names in [
- ('true','tabGroupsEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled tabGroupsStripEnabled showTabGroupsInMenu hideCollectionsUi enableHomepageAsNewTab enableHomepageSearchBar suppressSponsoredTopSitesEnabled showTopSitesFeature'),
- ('false','shouldUseBottomToolbar shouldUseExpandedToolbar isTelemetryEnabled showRecentTabsFeature showPrivacyReportFeature showContileFeature showHomepageWeatherWidget enableHomepageWrexhamWidget enableHomepageTrendingRecentSearch continuousOnboardingFeatureEnabled showPocketRecommendationsFeature showPocketSponsoredStories showSponsoredSuggestions'),
+ ('true','tabGroupsEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled tabGroupsStripEnabled showTabGroupsInMenu hideCollectionsUi enableHomepageAsNewTab suppressSponsoredTopSitesEnabled showTopSitesFeature'),
+ ('false','enableHomepageSearchBar shouldUseBottomToolbar shouldUseExpandedToolbar isTelemetryEnabled showRecentTabsFeature showPrivacyReportFeature showContileFeature showHomepageWeatherWidget enableHomepageWrexhamWidget enableHomepageTrendingRecentSearch continuousOnboardingFeatureEnabled showPocketRecommendationsFeature showPocketSponsoredStories showSponsoredSuggestions'),
  ('ShortcutType.HOMEPAGE.value','toolbarSimpleShortcutKey')]:
     for name in names.split():
         i=re.search(r' (?:var|val) '+name+r'[: ]',s).start()
@@ -97,3 +97,34 @@ with zipfile.ZipFile(io.BytesIO(artifact)) as outer:
 edit(src/'test/java/org/mozilla/fenix/FenixApplicationTest.kt',
      'assertEquals(true, Preferences.showSponsorSuggestionsEnabled.testGetValue())',
      'assertEquals(false, Preferences.showSponsorSuggestionsEnabled.testGetValue())')
+
+# A separate process can show the last startup even when the browser process is gone.
+shutil.copy(Path(__file__).with_name('StartupReport.java'), k/'StartupReport.java')
+edit(k/'FenixApplication.kt','            setupEarlyMain()\n            setupPostMegazord()',
+     '            StartupReport.install(this)\n            setupEarlyMain()\n            setupPostMegazord()\n            StartupReport.mark(this, "Engine setup returned")')
+p=k/'HomeActivity.kt'
+if 'StartupReport.mark(' not in p.read_text():
+    for method,stage in [('onResume','Resumed'),('onStop','Stopped'),('onDestroy','Destroyed')]:
+        line='        super.'+method+'()'
+        edit(p,line,line+'\n        StartupReport.mark(this, "'+stage+' finishing=$isFinishing")')
+    edit(p,'if (shouldAddToRecentsScreen(intent)) {',
+         'if (intent?.action != Intent.ACTION_MAIN && shouldAddToRecentsScreen(intent)) {')
+p=debug/'AndroidManifest.xml'
+if 'StartupReport' not in p.read_text():
+    edit(p,'    </application>','''        <activity android:name="org.mozilla.fenix.StartupReport"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:process=":startup_report" android:taskAffinity="com.blank.browser.report"
+            android:excludeFromRecents="true" android:exported="true" />
+    </application>''')
+edit(res/'values/blank.xml','</resources>','<string name="blank_report" translatable="false">Startup report</string></resources>')
+p=res/'xml/shortcuts.xml'
+if 'blank_report' not in p.read_text():
+    edit(p,'org.mozilla.fenix.debug','com.blank.browser')
+    edit(p,'    <shortcut\n        android:shortcutId="password_manager"', '''    <shortcut android:shortcutId="blank_report" android:shortcutShortLabel="@string/blank_report"
+        android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.blank.browser"
+            android:targetClass="org.mozilla.fenix.StartupReport" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="password_manager"''')
+shutil.copy(Path(__file__).with_name('StartupReportTest.kt'), src/'test/java/org/mozilla/fenix/StartupReportTest.kt')

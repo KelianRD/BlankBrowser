@@ -31,7 +31,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
  print(len(libs),'ARM64 libraries verified')
 PY
 sha256sum "$p"
-grep -q "versionCode='2'" /tmp/badging.txt
+grep -q "versionCode='3'" /tmp/badging.txt
 python3 - "$p" <<'PY'
 import sys,zipfile,io
 with zipfile.ZipFile('target.maven.zip') as archive, zipfile.ZipFile(sys.argv[1]) as apk:

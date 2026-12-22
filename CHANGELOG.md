@@ -13,3 +13,10 @@
 * Gate Fenix's developer-only StrictMode enforcement on the actual debug flag.
 * Package Gecko's omni.ja from the same pinned ARM64 AAR as its native code.
 * Keep the signing identity and increment Android versionCode for in-place updates.
+
+# Build 3 (1.0.3)
+
+- Guard the Recents-only background path on launcher starts.
+- Use the top address bar for homepage search by default.
+- Repair the package targets of launcher shortcuts and add Startup report.
+- Keep short local startup markers and exception frame names in private app storage.
