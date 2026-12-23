@@ -43,8 +43,8 @@ import org.mozilla.fenix.BrowserDirection''')
                 )
             } else Homepage(
                 state =''')
-    change(home,'            if (microsurveyVisible) {\n                MicrosurveyPrompt(','''            if (microsurveyVisible && appState.mode.isPrivate) {
-                MicrosurveyPrompt(''')
+    section(home,'            if (microsurveyVisible)', '            SnackbarHost(',
+            '            // Keep the home page free of survey prompts.\n')
     # Avoid a second address bar in existing installations too.
     change(k/'utils/Settings.kt','get() = enableHomepageSearchBar && toolbarPosition == ToolbarPosition.TOP',
         'get() = toolbarPosition == ToolbarPosition.TOP')
@@ -145,7 +145,8 @@ import androidx.compose.ui.platform.LocalConfiguration''')
 ''')
     h=config/'HomeMenuConfiguration.kt'
     change(h,'items = listOf(DefaultBrowserBanner)', 'items = listOf(FenixMenuItem.NewTab, FenixMenuItem.NewPrivateTab)')
-    change(h,'presentationMode = Grid,','presentationMode = Row,')
+    change(h,'id = LIBRARY_GROUP_ID,\n                presentationMode = Grid,',
+        'id = LIBRARY_GROUP_ID,\n                presentationMode = Row,')
     change(h,'items = listOf(MozillaAccount, CustomizeHomepage, Settings)', 'items = listOf(Settings)')
     # Compact menu rows and a fixed strip of labeled-for-accessibility icon buttons.
     grid=ac/'ui/MenuGridContainer.kt'
@@ -169,11 +170,39 @@ import androidx.compose.ui.platform.LocalConfiguration''')
 
     # Selected tab only, with a stale-selection guard before invoking Fenix's close action.
     strip=k/'tabgroups/strip/TabGroupsStripContent.kt'
-    change(strip,'import org.mozilla.fenix.compose.Favicon','''import org.mozilla.fenix.ext.components
-import org.mozilla.fenix.compose.Favicon''')
+    host=k/'tabgroups/TabGroupsStrip.kt'
+    change(host,'import org.mozilla.fenix.R','import org.mozilla.fenix.R\nimport org.mozilla.fenix.ext.components')
+    change(host,'    val visibleStrip = state as? TabGroupsStripState.TabGroupStripVisible ?: return',
+        '''    val visibleStrip = state as? TabGroupsStripState.TabGroupStripVisible ?: return
+    val context = androidx.compose.ui.platform.LocalContext.current''')
+    change(host,'            state = visibleStrip,','''            state = visibleStrip,
+            onCloseTab = { id ->
+                val components = context.components
+                val snapshot = components.core.store.state
+                val normal = snapshot.tabs.filterNot { it.content.private }
+                if (snapshot.selectedTabId == id && normal.any { it.id == id }) {
+                    if (normal.size == 1) {
+                        components.useCases.fenixBrowserUseCases.addNewHomepageTab(private = false)
+                    }
+                    components.useCases.tabsUseCases.removeTab(id)
+                    components.appStore.dispatch(org.mozilla.fenix.components.appstate.AppAction.CurrentTabClosed(false))
+                }
+            },''')
+    change(strip,'    showAddButton: Boolean = true,\n) {',
+        '    showAddButton: Boolean = true,\n    onCloseTab: (String) -> Unit = {},\n) {')
+    change(strip,'                onTabClick = onTabClick,',
+        '                onTabClick = onTabClick,\n                onCloseTab = onCloseTab,')
+    for prefix in ['    tabs: List<TabGroupsStripState.Tab>,', '    showAddButton: Boolean,']:
+        old=prefix+'\n    onTabClick: (String) -> Unit,'
+        change(strip,old,old+'\n    onCloseTab: (String) -> Unit,')
+    strip.write_text(strip.read_text().replace('tabFaviconItems(state.tabs, onTabClick)',
+        'tabFaviconItems(state.tabs, onTabClick, onCloseTab)'))
+    change(strip,'TabFaviconCircle(tab = tab, onClick = { onTabClick(tab.id) })',
+        'TabFaviconCircle(tab = tab, onClick = { onTabClick(tab.id) }, onClose = { onCloseTab(tab.id) })')
+    change(strip,'    tab: TabGroupsStripState.Tab,\n    onClick: () -> Unit,',
+        '    tab: TabGroupsStripState.Tab,\n    onClick: () -> Unit,\n    onClose: () -> Unit,')
     section(strip,'    Box(\n        modifier =\n            Modifier.size(FirefoxTheme.layout.size.static600)\n                .clip(CircleShape)\n                .clickable(onClick = onClick, onClickLabel = tab.title',
-        '\n}\n\n@Composable\nprivate fun AddTabButton', '''    val context = androidx.compose.ui.platform.LocalContext.current
-    Box(Modifier.size(FirefoxTheme.layout.size.static600), contentAlignment = Alignment.Center) {
+        '\n}\n\n@Composable\nprivate fun AddTabButton', '''    Box(Modifier.size(FirefoxTheme.layout.size.static600), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier.size(FirefoxTheme.layout.size.static400)
                 .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -188,13 +217,7 @@ import org.mozilla.fenix.compose.Favicon''')
             Box(
                 Modifier.align(Alignment.TopEnd).size(24.dp).clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
-                    .clickable(role = Role.Button) {
-                        val components = context.components
-                        if (components.core.store.state.selectedTabId == tab.id) {
-                            components.useCases.tabsUseCases.removeTab(tab.id)
-                            components.appStore.dispatch(org.mozilla.fenix.components.appstate.AppAction.CurrentTabClosed(false))
-                        }
-                    }.padding(2.dp).background(MaterialTheme.colorScheme.primary, CircleShape)
+                    .clickable(role = Role.Button, onClick = onClose).padding(2.dp).background(MaterialTheme.colorScheme.primary, CircleShape)
                     .testTag("blank_close_active_tab"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -211,3 +234,31 @@ import org.mozilla.fenix.compose.Favicon''')
                     onError = { android.util.Log.w("Blank", "Playback helper unavailable") },
                 )''')
     shutil.copytree(here/'playback',src/'main/assets/extensions/blank-playback',dirs_exist_ok=True)
+
+    tests=src/'test/java/org/mozilla/fenix'
+    shutil.copy(here/'BlankInterfaceTest.kt', tests/'BlankInterfaceTest.kt')
+    count='composeTestRule.onAllNodesWithTag(TabGroupsTestTag.TAB_GROUPS_STRIP_TAB).assertCountEquals(state.tabs.size)'
+    change(tests/'tabgroups/strip/TabGroupsStripContentTest.kt', count,
+        count+'\n        composeTestRule.onAllNodesWithTag("blank_close_active_tab").assertCountEquals(1)')
+    anchor='    private fun setContent(content: @Composable () -> Unit) {'
+    change(tests/'tabgroups/strip/TabGroupsStripContentTest.kt',anchor,'''    @Test
+    fun `close follows the focused circle and closes only that tab`() {
+        val selected = androidx.compose.runtime.mutableStateOf("1")
+        val closed = mutableListOf<String>()
+        setContent {
+            TabGroupsStripContent(
+                state = state.copy(tabs = state.tabs.map { it.copy(isFocused = it.id == selected.value) }),
+                listState = rememberLazyListState(),
+                onTabClick = { selected.value = it },
+                onAddTabClick = {},
+                onExpandGroupClick = {},
+                onCloseTab = { closed.add(it) },
+            )
+        }
+        composeTestRule.onAllNodesWithTag(TabGroupsTestTag.TAB_GROUPS_STRIP_TAB)[1].performClick()
+        composeTestRule.onAllNodesWithTag("blank_close_active_tab").assertCountEquals(1)
+        composeTestRule.onNodeWithTag("blank_close_active_tab").performClick()
+        assertEquals(listOf("2"), closed)
+    }
+
+'''+anchor)

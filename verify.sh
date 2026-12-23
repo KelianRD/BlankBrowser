@@ -53,7 +53,8 @@ with zipfile.ZipFile('blank-geckoview.jar') as engine:
         assert (Path(jar)/name).read_bytes()==engine.read(name),name
 with zipfile.ZipFile(sys.argv[1]) as apk:
     dex=[apk.read(n) for n in apk.namelist() if n.endswith('.dex') and '/' not in n]
-    for marker in (b'20261218144139',b'MOZ_DISABLE_SIG_HANDLER=1',b'NativeReport;'):
+    for marker in (b'20261218144139',b'MOZ_DISABLE_SIG_HANDLER=1',b'NativeReport;',
+                   b'BlankHomeKt;', b'blank_close_active_tab', b'playback@blank.browser'):
         assert any(marker in d for d in dex),marker
 print('1281 paired GeckoView classes and APK runtime markers verified')
 PY

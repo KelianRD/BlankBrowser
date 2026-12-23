@@ -37,3 +37,14 @@ shortcuts=ET.parse(src/'debug/res/xml/shortcuts.xml')
 assert all(i.get(attr+'targetPackage')=='com.blank.browser' for i in shortcuts.iter('intent'))
 assert next(shortcuts.iter('intent')).get(attr+'targetClass')==report.get(attr+'name')
 print('Report process and launcher shortcuts passed')
+
+from zipfile import ZipFile
+permissions={p.get(attr+'name') for p in manifest.findall('uses-permission')}
+assert {'android.permission.FOREGROUND_SERVICE','android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'} <= permissions
+assert any(s.get(attr+'name')=='org.mozilla.fenix.media.MediaSessionService' and
+           s.get(attr+'foregroundServiceType')=='mediaPlayback' for s in app.findall('service'))
+assert 'MediaSessionFeature(context, MediaSessionService::class.java, this).start()' in (k/'components/Core.kt').read_text()
+with ZipFile(base/'outputs/apk/debug/fenix-arm64-v8a-debug.apk') as apk:
+    for name in ['manifest.json','playback.js']:
+        assert apk.read('assets/extensions/blank-playback/'+name)==(Path(__file__).parent/'playback'/name).read_bytes()
+print('Foreground playback service, permissions and bundled extension passed')

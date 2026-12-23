@@ -4,4 +4,22 @@ R=$(cd "$(dirname "$0")" && pwd)
 cd /workspace/android
 source "$R/activate"
 cd firefox-162.0
-gradle --offline --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx2700m -Xms512m -XX:+UseG1GC -XX:ActiveProcessorCount=2" --no-configuration-cache -I "$R/blank.gradle" fenix:testDebugUnitTest --tests "org.mozilla.fenix.tabgroups.strip.redux.*" --tests "org.mozilla.fenix.splashscreen.*" --tests "org.mozilla.fenix.FenixApplicationTest" --tests "org.mozilla.fenix.HomeActivityTest" --tests "org.mozilla.fenix.StartupReportTest"
+if [[ "${1:-}" = media ]]; then
+    suite=(
+        :components:feature-media:testDebugUnitTest
+        --tests "mozilla.components.feature.media.MediaSessionFeatureTest"
+        --tests "mozilla.components.feature.media.service.MediaSessionServiceDelegateTest"
+    )
+else
+    suite=(
+        fenix:testDebugUnitTest
+        --tests "org.mozilla.fenix.tabgroups.strip.redux.*"
+        --tests "org.mozilla.fenix.splashscreen.*"
+        --tests "org.mozilla.fenix.FenixApplicationTest"
+        --tests "org.mozilla.fenix.HomeActivityTest"
+        --tests "org.mozilla.fenix.StartupReportTest"
+        --tests "org.mozilla.fenix.BlankInterfaceTest"
+        --tests "org.mozilla.fenix.tabgroups.strip.TabGroupsStripContentTest"
+    )
+fi
+gradle --offline --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx2700m -Xms512m -XX:+UseG1GC -XX:ActiveProcessorCount=2" --no-configuration-cache -I "$R/blank.gradle" "${suite[@]}"
