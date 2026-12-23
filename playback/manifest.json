@@ -1,0 +1,11 @@
+{
+  "manifest_version": 2,
+  "name": "Blank background playback",
+  "version": "1.0",
+  "browser_specific_settings": {"gecko": {"id": "playback@blank.browser"}},
+  "content_scripts": [{
+    "matches": ["https://m.youtube.com/*", "https://www.youtube.com/*", "https://music.youtube.com/*"],
+    "run_at": "document_start",
+    "js": ["playback.js"]
+  }]
+}

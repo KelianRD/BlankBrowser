@@ -26,8 +26,8 @@ for path in (res/'mipmap-anydpi').glob('*.xml'):
 p=k/'utils/Settings.kt'
 s=p.read_text()
 for value,names in [
- ('true','tabGroupsEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled tabGroupsStripEnabled showTabGroupsInMenu hideCollectionsUi enableHomepageAsNewTab suppressSponsoredTopSitesEnabled showTopSitesFeature'),
- ('false','enableHomepageSearchBar shouldUseBottomToolbar shouldUseExpandedToolbar isTelemetryEnabled showRecentTabsFeature showPrivacyReportFeature showContileFeature showHomepageWeatherWidget enableHomepageWrexhamWidget enableHomepageTrendingRecentSearch continuousOnboardingFeatureEnabled showPocketRecommendationsFeature showPocketSponsoredStories showSponsoredSuggestions'),
+ ('true','tabGroupsEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled tabGroupsStripEnabled showTabGroupsInMenu hideCollectionsUi enableHomepageAsNewTab enableHomepageSearchBar suppressSponsoredTopSitesEnabled'),
+ ('false','showTopSitesFeature shouldUseBottomToolbar shouldUseExpandedToolbar isTelemetryEnabled showRecentTabsFeature showPrivacyReportFeature showContileFeature showHomepageWeatherWidget enableHomepageWrexhamWidget enableHomepageTrendingRecentSearch continuousOnboardingFeatureEnabled showPocketRecommendationsFeature showPocketSponsoredStories showSponsoredSuggestions'),
  ('ShortcutType.HOMEPAGE.value','toolbarSimpleShortcutKey')]:
     for name in names.split():
         i=re.search(r' (?:var|val) '+name+r'[: ]',s).start()
@@ -142,3 +142,6 @@ edit(provider,'.crashHandler(CrashHandlerService::class.java)', '''.crashHandler
 edit(provider,'.debugLogging(Config.channel.isDebug || context.components.settings.enableGeckoLogs)',
      '.debugLogging(context.components.settings.enableGeckoLogs)')
 shutil.copy(Path(__file__).with_name('NativeReport.java'), k/'NativeReport.java')
+
+from interface import install
+install(root)

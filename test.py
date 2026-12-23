@@ -6,8 +6,8 @@ root=Path(sys.argv[1])
 k=root/'mobile/android/fenix/app/src/main/java/org/mozilla/fenix'
 settings=(k/'utils/Settings.kt').read_text()
 for expected,names in [
- ('true','tabGroupsEnabled tabGroupsStripEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled showTabGroupsInMenu enableHomepageAsNewTab gridTabView isDynamicToolbarEnabled isSwipeToolbarToSwitchTabsEnabled isPullToRefreshEnabledInBrowser'),
- ('false','isTelemetryEnabled showContileFeature showPocketSponsoredStories showSponsoredSuggestions showPocketRecommendationsFeature enableHomepageSearchBar shouldUseBottomToolbar shouldUseExpandedToolbar')]:
+ ('true','tabGroupsEnabled tabGroupsStripEnabled tabGroupsDragAndDropEnabled tabGroupsLiveReorderEnabled showTabGroupsInMenu enableHomepageAsNewTab enableHomepageSearchBar gridTabView isDynamicToolbarEnabled isSwipeToolbarToSwitchTabsEnabled isPullToRefreshEnabledInBrowser'),
+ ('false','isTelemetryEnabled showContileFeature showPocketSponsoredStories showSponsoredSuggestions showPocketRecommendationsFeature showTopSitesFeature shouldUseBottomToolbar shouldUseExpandedToolbar')]:
     for name in names.split():
         block=settings.split(' '+name+' by',1)[1].split('\n        )',1)[0]
         assert re.search(r'default(?:Value)? = (?:\{ )?'+expected,block),name
@@ -24,13 +24,13 @@ assert any({'http','https'} <= {x.get(attr+'scheme') for x in f.findall('data')}
            'android.intent.category.BROWSABLE' in {x.get(attr+'name') for x in f.findall('category')}
            for f in app.iter('intent-filter'))
 print('Defaults, sign-in guard and merged manifest passed')
-assert manifest.get(attr+'versionCode')=='4'
+assert manifest.get(attr+'versionCode')=='5'
 src=root/'mobile/android/fenix/app/src'
 glyph=src/'debug/res/drawable/ic_launcher_foreground.xml'
 assert (src/'debug/res/drawable/ic_splash_logo.xml').read_bytes()==glyph.read_bytes()
 assert 'StrictModeManager(\n            org.mozilla.fenix.BuildConfig.DEBUG,' in (k/'components/Components.kt').read_text()
 assert 'boolean DEBUG = false;' in (base/'generated/source/buildConfig/debug/org/mozilla/fenix/BuildConfig.java').read_text()
-print('Build 4 splash and StrictMode settings passed')
+print('Build 5 splash and StrictMode settings passed')
 report=next(a for a in app.findall('activity') if a.get(attr+'name')=='org.mozilla.fenix.StartupReport')
 assert report.get(attr+'process')==':startup_report'
 shortcuts=ET.parse(src/'debug/res/xml/shortcuts.xml')
