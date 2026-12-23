@@ -188,3 +188,52 @@ Try both swipe directions above the gesture navigation area and verify that
 a horizontal drag on a website still belongs to the site. Check that tapping
 Proton VPN in both menus brings the installed app to the foreground without
 passing a page URL. Confirm the missing-app notice with the app disabled.
+
+## Build 7
+
+The signed com.blank.browser 1.0.7 ARM64 APK is 160,194,371 bytes.
+Its SHA-256 is
+`10b9ca5077787137a797ed0a8434de82a3cba3d36b3415515f8c69f5bd26168c`.
+The download is byte-identical to the output of build.sh. Its signing
+certificate matches the Build 6 APK and the pinned certificate. The ZIP,
+16 KiB alignment, all 23 ARM64 libraries, 1,281 paired runtime classes,
+Gecko resources, app defaults, merged VPN declarations, bundled playback
+and protection assets, and startup markers passed verification.
+
+All 191 selected Fenix JVM tests passed across 14 suites with zero errors,
+failures or skips. Compose and Robolectric covered the private home swipe,
+disabled gestures in search and both menu launch intents. Synthetic profile
+tests checked browser-only routes, DNS, rejection of partial routes and
+handshake freshness. Mocked add-on installation tests checked cancellation
+and the decision to leave a removed extension uninstalled. These tests do
+not contact Proton or Mozilla. Both Android Components media suites were
+rerun and all 85 tests passed with no errors, failures or skips.
+
+The Node playback simulation passed. The local Playwright Chromium fixture
+passed for unsolicited windows, user-initiated sign-in, same-frame navigation,
+dynamic video, embedded audio and common Cast controls including an open
+shadow root. The fixture injects the scripts and records window.open calls.
+It cannot verify installation in Android GeckoView or site-specific behavior.
+No Android device was attached to adb.
+
+### Pixel checks still needed
+
+1. Update over Build 6. In both themes open a fresh private tab and swipe
+   right to normal home. Check that the private tabs remain available and
+   their searches never appear in normal history. Open search on both home
+   pages and over a website. Check the grey background and text contrast.
+2. On the first online launch review the uBlock Origin installation prompt.
+   Check its status and private browsing permission under Extensions. After
+   removing it, restart and verify that it stays removed.
+3. On real Gecko pages check that unsolicited pop-ups are blocked, sign-in
+   links work and Cast buttons disappear on embedded and full-screen players.
+   Check background audio and Bluetooth. Android's system output picker and
+   custom player controls may remain.
+4. Use a test device without an existing VPN. Compare public IP and DNS from
+   Blank and a second app before connecting. From both three-dot menus check
+   the internal panel. Import your own full-route Proton WireGuard profile.
+   Deny permission once, retry, then approve. Check that a recent handshake
+   precedes Connected and only Blank changes IP. Check DNS and IPv6 routing,
+   changing networks, airplane mode, server switching, Android VPN revocation,
+   both disconnect controls and profile removal. Do not rely on the VPN
+   until routing is confirmed. There is no kill switch.

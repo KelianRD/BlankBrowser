@@ -17,8 +17,15 @@ Checked items describe source integration. See TESTING.md for actual test covera
 - [x] Add an upper-corner menu with a fixed navigation row, an active-tab close
       button, a minimal normal home page and a YouTube background playback helper.
 - [x] Add a white normal home header, square search tiles, right swipe for
-      private browsing, left swipe for history and a direct Proton VPN launcher.
-- [ ] Verify the actual Proton VPN launch, swipe thresholds and header contrast
+      private browsing, left swipe for history and right swipe back to normal.
+- [x] Add neutral search surfaces, a bundled popup and Cast helper and
+      first-launch installation of uBlock Origin through Mozilla Add-ons.
+- [x] Replace the app launcher with an in-browser WireGuard profile panel
+      for Proton VPN, encrypted local profile storage and a browser-only VPN.
+- [ ] Native Proton sign-in, server inventory and Smart Protocol are absent.
+- [ ] Verify device routing, IPv4/IPv6, DNS, handshakes, network changes,
+      permission revocation, notification behavior and extension installation.
+- [ ] Verify swipe thresholds and header contrast
       on the Pixel in both system themes.
 - [ ] Verify menu placement, active-tab close and lock-screen playback on Pixel.
       Check Bluetooth pause/resume and the interaction with installed extensions.

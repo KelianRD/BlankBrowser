@@ -1,0 +1,15 @@
+google-cast-launcher, media-cast-button, media-airplay-button,
+.ytp-remote-button, .ytp-cast-button, .ytp-airplay-button, .ytp-cast-icon,
+.ytm-cast-button, ytm-cast-button-renderer, .vjs-chromecast-button,
+.vjs-airplay-button, .jw-icon-cast, .jw-icon-airplay, .shaka-cast-button,
+.plyr__control[data-plyr="airplay"], [data-plyr="cast"], .bmpui-ui-casttogglebutton,
+[data-a-target="player-cast-button"], .vds-google-cast-button, .vds-airplay-button,
+:is(button,[role="button"]):is([aria-label="Cast" i],[aria-label="Chromecast" i],
+[aria-label="Cast to TV" i],[aria-label="Play on TV" i],[aria-label="Watch on TV" i],
+[aria-label="Cast to device" i],[aria-label="Cast to a device" i],
+[aria-label="Cast screen to network" i],[aria-label="Caster" i],
+[aria-label="Regarder sur un téléviseur" i],[title="Cast" i],[title="Play on TV" i],
+[title="Watch on TV" i],[title="Cast to device" i],[title="Chromecast" i]) {
+  display: none !important;
+  visibility: hidden !important;
+}

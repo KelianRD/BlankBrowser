@@ -24,13 +24,13 @@ assert any({'http','https'} <= {x.get(attr+'scheme') for x in f.findall('data')}
            'android.intent.category.BROWSABLE' in {x.get(attr+'name') for x in f.findall('category')}
            for f in app.iter('intent-filter'))
 print('Defaults, sign-in guard and merged manifest passed')
-assert manifest.get(attr+'versionCode')=='6'
+assert manifest.get(attr+'versionCode')=='7'
 src=root/'mobile/android/fenix/app/src'
 glyph=src/'debug/res/drawable/ic_launcher_foreground.xml'
 assert (src/'debug/res/drawable/ic_splash_logo.xml').read_bytes()==glyph.read_bytes()
 assert 'StrictModeManager(\n            org.mozilla.fenix.BuildConfig.DEBUG,' in (k/'components/Components.kt').read_text()
 assert 'boolean DEBUG = false;' in (base/'generated/source/buildConfig/debug/org/mozilla/fenix/BuildConfig.java').read_text()
-print('Build 6 splash and StrictMode settings passed')
+print('Build 7 splash and StrictMode settings passed')
 report=next(a for a in app.findall('activity') if a.get(attr+'name')=='org.mozilla.fenix.StartupReport')
 assert report.get(attr+'process')==':startup_report'
 shortcuts=ET.parse(src/'debug/res/xml/shortcuts.xml')
@@ -49,8 +49,26 @@ with ZipFile(base/'outputs/apk/debug/fenix-arm64-v8a-debug.apk') as apk:
         assert apk.read('assets/extensions/blank-playback/'+name)==(Path(__file__).parent/'playback'/name).read_bytes()
 print('Foreground playback service, permissions and bundled extension passed')
 
-assert any(p.get(attr+'name')=='ch.protonvpn.android' for p in manifest.findall('queries/package'))
+assert not any(p.get(attr+'name')=='ch.protonvpn.android' for p in manifest.findall('queries/package'))
 assert 'ProtonVpnMenuItemProvider(context, target)' in (k/'components/menu/MenuItemProvidersFactory.kt').read_text()
 assert 'settings.isHomepageMiddleSearchEnabled && browsingModeManager.mode.isPrivate' in (k/'home/toolbar/BrowserToolbarMiddleware.kt').read_text()
 assert 'background(Color.White).statusBarsPadding()' in (k/'home/HomeFragment.kt').read_text()
-print('Proton VPN visibility, menu, white header and private-mode shortcut policy passed')
+print('Proton VPN panel, menu, white header and private-mode shortcut policy passed')
+vpn = next(s for s in app.findall('service') if s.get(attr+'name')=='org.mozilla.fenix.components.menu.BlankVpnService')
+assert vpn.get(attr+'permission')=='android.permission.BIND_VPN_SERVICE'
+assert vpn.get(attr+'exported')=='false'
+assert vpn.get(attr+'foregroundServiceType')=='systemExempted'
+assert 'android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED' in permissions
+assert not any('GoBackend' in s.get(attr+'name','') for s in app.findall('service'))
+assert any(a.get(attr+'name')=='org.mozilla.fenix.components.menu.ProtonPanel' and
+           a.get(attr+'exported')=='false' for a in app.findall('activity'))
+with ZipFile(base/'outputs/apk/debug/fenix-arm64-v8a-debug.apk') as apk:
+    for name in ['manifest.json','players.js','players.css','popups.js']:
+        assert apk.read('assets/extensions/blank-protection/'+name)==(Path(__file__).parent/'protection'/name).read_bytes()
+    assert apk.getinfo('lib/arm64-v8a/libwg-go.so').file_size > 1000000
+    assert apk.getinfo('assets/WireGuard-LICENSE.txt').file_size > 0
+assert 'offerDefaultProtection(' in (k/'FenixApplication.kt').read_text()
+assert 'privateHomeSwipe(appState.mode.isPrivate && !appState.searchState.isSearchActive)' in (k/'home/HomeFragment.kt').read_text()
+for path in ['home/toolbar/HomeToolbarComposable.kt','search/awesomebar/AwesomeBarComposable.kt']:
+    assert '0xFF252525' in (k/path).read_text() and '0xFFEAEAEA' in (k/path).read_text()
+print('VPN service and private panel, extension assets, private gesture and grey search settings passed')

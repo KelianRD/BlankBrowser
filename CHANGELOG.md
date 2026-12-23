@@ -50,3 +50,14 @@
   History. Ignore short drags and vertical scrolling.
 - Open the installed Proton VPN client from the three-dot menu. Declare only
   that package for this shortcut. Show a message if the client is unavailable.
+
+# Build 7 (1.0.7)
+
+- Swipe right on private home to return to normal browsing. Use grey search
+  surfaces in dark and light mode.
+- Add a built-in blocker for unsolicited script popups, request local media
+  playback and hide common Cast buttons. Start uBlock Origin installation
+  via Mozilla's signed add-on flow.
+- Replace the external Proton VPN launcher with a native panel for importing,
+  selecting and connecting WireGuard profiles. Scope routes to Blank, use
+  Android Keystore for local encryption and display handshake-based status.

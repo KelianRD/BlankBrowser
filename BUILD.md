@@ -52,13 +52,21 @@ compile output before DEX generation. verify.sh compares all runtime class
 files and checks build markers inside the APK. Review the class count and
 markers when rebasing. This pin does not imply official Firefox distribution.
 
-## Build 6 checks
+## Build 7 checks
 
 The base overlay calls interface.py to apply the Fenix and Android Components
 changes and install the playback assets. The signed output is copied to
-`/workspace/shared/downloads/BlankBrowser-6.apk` after verification.
+`/workspace/shared/downloads/BlankBrowser-7.apk` after verification.
 Use `bash unit.sh` for the selected Fenix JVM tests, `bash unit.sh media`
 for the Android Components media tests and `node playback-test.cjs` for
 simulated page visibility changes. Stop the assembly Gradle daemon with
 `gradle --stop` in the activated environment before switching to tests on
 a memory-constrained builder.
+
+Build 7 pulls the Apache-2.0 WireGuard Android tunnel 1.0.20260102 AAR
+from Maven Central using wireguard.sh and checks its SHA-256 before use.
+The environment also needs Chromium and Playwright for
+`node protection-test.cjs`. Set CHROMIUM to the browser executable if
+it is outside /usr/bin. The test uses a local fixture with intercepted
+requests. The actual add-on installation uses the device's network and
+normal Gecko permission handling.

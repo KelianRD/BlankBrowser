@@ -315,14 +315,6 @@ import androidx.compose.ui.platform.LocalConfiguration''')
 ''')
     change(config/'CustomTabMenuConfiguration.kt','                            OpenInFirefox,',
         '                            OpenInFirefox,\n                            FenixMenuItem.IPProtection,')
-    change(src/'debug/AndroidManifest.xml','    <application\n        tools:replace="android:name"',
-        '''    <queries>
-        <package android:name="ch.protonvpn.android" />
-    </queries>
-
-    <application
-        tools:replace="android:name"''')
-
     shutil.copy(here/'BlankHomeTest.kt', tests/'BlankHomeTest.kt')
     toolbar_test=tests/'home/toolbar/BrowserToolbarMiddlewareTest.kt'
     change(toolbar_test,'THEN add the stories browser start action and private mode end action',
@@ -341,3 +333,79 @@ import androidx.compose.ui.platform.LocalConfiguration''')
         )''')
     change(toolbar_test, 'verify { privateBrowsingController.handlePrivateModeButtonClicked(Private) }',
         'verify { privateBrowsingController.handlePrivateModeButtonClicked(Normal) }')
+
+    # Keep private-mode history out of the normal home composable.
+    change(home,'import org.mozilla.fenix.home.ui.WallpaperBackground',
+        'import org.mozilla.fenix.home.ui.WallpaperBackground\nimport org.mozilla.fenix.home.ui.privateHomeSwipe')
+    change(home,'Modifier.fillMaxSize().padding(innerPadding).onGloballyPositioned { coordinates ->',
+        '''Modifier.fillMaxSize().padding(innerPadding)
+                    .privateHomeSwipe(appState.mode.isPrivate && !appState.searchState.isSearchActive) {
+                        sessionControlInteractor.onPrivateModeButtonClicked(BrowsingMode.Normal)
+                    }.onGloballyPositioned { coordinates ->''')
+    change(home,'val showToolbarScrim = shouldShowToolbarScrim(appState.value)',
+        'val showToolbarScrim = !appState.value.searchState.isSearchActive && shouldShowToolbarScrim(appState.value)')
+    change(toolbar/'HomeToolbarComposable.kt','        val queryWasPrefilled =',
+        '''        if (isSearching) {
+            val scheme = MaterialTheme.colorScheme
+            val grey = if (scheme.surface.luminance() < 0.5f) Color(0xFF252525) else Color(0xFFEAEAEA)
+            return scheme.copy(surface = grey, background = grey)
+        }
+        val queryWasPrefilled =''')
+    change(toolbar/'HomeToolbarComposable.kt','import androidx.compose.ui.graphics.Color\n',
+        'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.luminance\n')
+    suggestions=k/'search/awesomebar/AwesomeBarComposable.kt'
+    change(suggestions,'import androidx.compose.ui.graphics.Color\n',
+        'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.luminance\n')
+    change(suggestions,'val clipboardBarBackground = MaterialTheme.colorScheme.surface',
+        '''val clipboardBarBackground = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+            Color(0xFF252525) else Color(0xFFEAEAEA)''')
+    for background in ['MaterialTheme.colorScheme.surface','Color(MATERIAL_DESIGN_SCRIM.toColorInt())']:
+        old='modifier.background('+background+').fillMaxSize().pointerInput('
+        suggestions.write_text(suggestions.read_text().replace(old,'modifier.background(clipboardBarBackground).fillMaxSize().pointerInput('))
+
+    shutil.copy(here/'DefaultProtection.kt',k/'DefaultProtection.kt')
+    shutil.copytree(here/'protection',src/'main/assets/extensions/blank-protection',dirs_exist_ok=True)
+    change(k/'components/Core.kt','''                    onError = { android.util.Log.w("Blank", "Playback helper unavailable") },
+                )
+            }''','''                    onError = { android.util.Log.w("Blank", "Playback helper unavailable") },
+                )
+                it.installBuiltInWebExtension(
+                    id = "protection@blank.browser",
+                    url = "resource://android/assets/extensions/blank-protection/",
+                    onSuccess = {},
+                    onError = { android.util.Log.w("Blank", "Player and popup controls unavailable") },
+                )
+            }''')
+    change(k/'FenixApplication.kt','                    subscribeForNewAddonsIfNeeded(components.supportedAddonsChecker, extensions)',
+        '''                    subscribeForNewAddonsIfNeeded(components.supportedAddonsChecker, extensions)
+                    applicationScope.launch {
+                        kotlinx.coroutines.delay(2500L)
+                        offerDefaultProtection(applicationContext, components.addonManager, extensions.any { it.id == UBO_ID })
+                    }''')
+
+    for name in ['BlankVpn.kt','ProtonPanel.kt']:
+        shutil.copy(here/name,k/'components/menu'/name)
+    shutil.copy(here/'WireGuard-LICENSE.txt',src/'main/assets/WireGuard-LICENSE.txt')
+    manifest=src/'debug/AndroidManifest.xml'
+    manifest.write_text(manifest.read_text().replace('''    <queries>
+        <package android:name="ch.protonvpn.android" />
+    </queries>
+
+''',''))
+    change(manifest,'    <application\n        tools:replace="android:name"',
+        '''    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <application
+        tools:replace="android:name"''')
+    change(manifest,'        <activity android:name="androidx.activity.ComponentActivity" />',
+        '''        <activity android:name="androidx.activity.ComponentActivity" />
+        <activity android:name="org.mozilla.fenix.components.menu.ProtonPanel"
+            android:exported="false" android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.Dialog.NoActionBar" />
+        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" tools:node="remove" />
+        <service android:name="org.mozilla.fenix.components.menu.BlankVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE" android:exported="false"
+            android:foregroundServiceType="systemExempted">
+            <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
+            <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
+        </service>''')
+    shutil.copy(here/'BlankProtectionTest.kt', tests/'BlankProtectionTest.kt')
