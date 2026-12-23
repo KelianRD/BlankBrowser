@@ -161,3 +161,30 @@ and cannot verify Gecko content-script injection or actual sound.
 4. Play audio on a standard HTML media page and on YouTube. Minimize and lock
    the phone, then try pause and resume from the lock screen and Bluetooth.
    Verify that closing PiP stops playback. Sites may enforce their own limits.
+
+## Build 6
+
+The signed ARM64 APK is com.blank.browser 1.0.6, versionCode 6. The download
+matches the verified output byte for byte and uses Build 5's certificate.
+Size is 158,742,072 bytes. SHA-256 is
+`03e00d3b8c8d286447f4179b5d32c15a8398b48148babe48f475a7efe17385c3`.
+The signature, ZIP, 16 KiB alignment, 20 ARM64 libraries, engine resources,
+1,281 paired runtime classes, launch markers, foreground playback assets and
+Proton VPN package query passed verification. The Node playback simulation
+also passed.
+
+All 185 selected Fenix JVM tests passed across 13 suites with zero errors,
+failures or skips. Compose tests measured the four square tiles, tapped each,
+checked both swipe directions and rejected short and vertical drags. Toolbar
+tests checked the normal header and the private return action. Robolectric
+registered a simulated launcher activity for ch.protonvpn.android. Both menus
+opened that activity with no URL or extras. The missing-package test recorded
+no external activity. These tests do not establish an actual VPN connection.
+
+No phone was connected to adb. On the Pixel, check the white status area and
+icon contrast in light and dark themes. Check that the normal home page hides
+the private shortcut, and the private home page retains its return control.
+Try both swipe directions above the gesture navigation area and verify that
+a horizontal drag on a website still belongs to the site. Check that tapping
+Proton VPN in both menus brings the installed app to the foreground without
+passing a page URL. Confirm the missing-app notice with the app disabled.

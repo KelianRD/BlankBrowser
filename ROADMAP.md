@@ -16,6 +16,10 @@ Checked items describe source integration. See TESTING.md for actual test covera
       moving tabs, strip position, fullscreen and keyboard insets in particular.
 - [x] Add an upper-corner menu with a fixed navigation row, an active-tab close
       button, a minimal normal home page and a YouTube background playback helper.
+- [x] Add a white normal home header, square search tiles, right swipe for
+      private browsing, left swipe for history and a direct Proton VPN launcher.
+- [ ] Verify the actual Proton VPN launch, swipe thresholds and header contrast
+      on the Pixel in both system themes.
 - [ ] Verify menu placement, active-tab close and lock-screen playback on Pixel.
       Check Bluetooth pause/resume and the interaction with installed extensions.
 - [ ] Finish the neutral palette. Audit remaining Firefox

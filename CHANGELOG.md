@@ -40,3 +40,13 @@
 - Keep Android media sessions and add a bundled YouTube playback helper
   adapted from Mozilla webcompat intervention 2060611.
 - Keep Build 4's engine and signing identity.
+
+# Build 6 (1.0.6)
+
+- Use a white status area and toolbar on the normal home page. Remove the
+  private mode shortcut there and keep the return control in private mode.
+- Show up to four square recent-search tiles. Tap a tile to repeat its query.
+- Swipe right on the normal home page to open a private tab. Swipe left for
+  History. Ignore short drags and vertical scrolling.
+- Open the installed Proton VPN client from the three-dot menu. Declare only
+  that package for this shortcut. Show a message if the client is unavailable.

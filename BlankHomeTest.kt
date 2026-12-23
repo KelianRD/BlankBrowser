@@ -60,7 +60,7 @@ class BlankHomeTest {
         for (term in listOf("weather", "music", "maps", "cinema")) {
             val tile = compose.onNodeWithText(term).assertIsDisplayed()
             val bounds = tile.getUnclippedBoundsInRoot()
-            assertEquals(bounds.width.value, bounds.height.value, 0.1f)
+            assertEquals((bounds.right - bounds.left).value, (bounds.bottom - bounds.top).value, 0.1f)
             tile.performClick()
         }
         compose.onNodeWithText("Search Google or type a URL").performClick()
