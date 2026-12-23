@@ -7,7 +7,7 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-8.apk to the phone. If you have Build 7, leave it installed
+Transfer BlankBrowser-9.apk to the phone. If you have Build 8, leave it installed
 and accept the update prompt to keep your data. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
@@ -19,7 +19,7 @@ and [build notes](BUILD.md). The repository stores the source changes as an
 overlay on pinned Firefox sources. The personal APK and private signing
 material are excluded from this public repository.
 
-## Build 8
+## Build 9
 
 The three-dot menu opens in the upper corner over the current page. Tap outside
 it or use Back to dismiss it. The group strip shows a close button on the active
@@ -38,6 +38,12 @@ If it has no tabs, Blank opens its first home tab. The new tab command
 in the current mode still creates a tab.
 
 ### Private groups
+
+Long-press a web link while browsing in incognito, then tap **Open link
+in private tab group**. The page stays selected and the link opens in a
+background private tab. Both appear in the bottom strip. If the current
+tab belongs to a private group, the link joins it. Otherwise Blank
+creates a group with both tabs. Tap the new circle to switch to the link.
 
 On a private tab open **⋮ → Private tab groups**, enter a name and tap
 **Create group**. Use **+** on the group strip to add a private tab.

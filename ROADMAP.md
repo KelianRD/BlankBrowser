@@ -21,6 +21,8 @@ Checked items describe source integration. See TESTING.md for actual test covera
       from private home. Resume the last used tab in each mode.
 - [x] Add memory-only private groups, a private group editor, group strip
       and filters in the unlocked private tab tray.
+- [x] Support long-pressing a web link to create or extend a private group
+      without recording the tabs in normal group storage.
 - [ ] Verify private lock, filters, switching and last-tab cleanup on Pixel.
 - [x] Add neutral search surfaces, a bundled popup and Cast helper and
       first-launch installation of uBlock Origin through Mozilla Add-ons.

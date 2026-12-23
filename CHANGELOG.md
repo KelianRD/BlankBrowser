@@ -72,3 +72,10 @@
   a group strip, an editor, and filters in the unlocked private tray.
   Discard an empty group when its last member closes.
 - Install the startup diagnostic handler once even after repeated builds.
+
+# Build 9 (1.0.9)
+
+- Add **Open link in private tab group** directly below **Open link in
+  private tab** in both versions of the long-press link menu. Keep the
+  source tab selected. Group it with the linked page or append the new
+  private tab to its existing group. Use the link target on linked images.

@@ -536,3 +536,29 @@ import org.mozilla.fenix.tabgroups.PrivateGroupFilters''')
         change(tests/('browser/menu/'+suffix+'MenuItemProviderTest.kt'),
             'private val browsingModeManager: BrowsingModeManager = mockk(relaxed = true)',
             'private val browsingModeManager: BrowsingModeManager = mockk(relaxed = true) { every { mode } returns BrowsingMode.'+mode+' }')
+
+    # The long-press menu uses a separate candidate list from the three-dot menu.
+    # Keep the upstream normal candidate's private-mode guard in place.
+    shutil.copy(here/'PrivateGroupLink.kt',k/'browser/PrivateGroupLink.kt')
+    shutil.copy(here/'PrivateGroupLinkTest.kt',tests/'browser/PrivateGroupLinkTest.kt')
+    (src/'main/res/values/blank_private_groups.xml').write_text('''<resources>
+    <string name="blank_open_in_private_tab_group">Open link in private tab group</string>
+    <string name="blank_link_added_to_private_group">Link added to private tab group</string>
+</resources>
+''')
+    change(k/'browser/BrowserFragment.kt',
+        '        val tabGroupCandidates = listOf(createOpenInNewTabInGroupCandidate(context))',
+        '''        val tabGroupCandidates = listOf(
+            createOpenInNewTabInGroupCandidate(context),
+            privateGroupLink(
+                resources = context.resources,
+                store = context.components.core.store,
+                tabs = context.components.useCases.tabsUseCases,
+            ) {
+                if (!context.components.settings.shouldShowTabGroupsStrip) {
+                    android.widget.Toast.makeText(
+                        context, R.string.blank_link_added_to_private_group, android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            },
+        )''')

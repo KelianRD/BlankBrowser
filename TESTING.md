@@ -282,3 +282,34 @@ attached to adb.
    reveals no labels while locked. Return to incognito and check that
    both groups remain. Close all private tabs and verify that no private
    groups reappear. Check that normal groups survive these operations.
+
+## Build 9
+
+All 239 selected Fenix JVM tests across 21 suites passed with zero
+failures, errors or skips. Five new tests checked both Android context
+menu lists, private and normal visibility, a Google-style redirect URL,
+two private strip circles with the original tab selected, adding a linked
+image's destination to a named group, unrelated groups and stale menus.
+They used the real browser reducer and intercepted engine loads. The
+existing nine normal group context menu tests passed as well.
+
+The com.blank.browser 1.0.9 ARM64 APK is 160,222,735 bytes and matches
+the verified Gradle output. Its signing certificate matches Build 8.
+SHA-256 is `31877b4e37359c30a42e11a774ecd445ee684a93a553c5400789bb6628b9dba6`.
+APK signature, ZIP, 16 KiB alignment, 23 native libraries, 1,281 paired
+GeckoView classes, engine assets and manifest checks passed. The private
+link action ID is present in the DEX files and aapt2 confirmed the menu
+label in the packaged resources. No device was attached to adb.
+
+### Pixel checks still needed
+
+1. Install over Build 8 and long-press a Google result in an ungrouped
+   incognito tab. Check that **Open link in private tab group** appears
+   between **Open link in private tab** and **Copy link**.
+2. Tap it. The original page should stay selected and a second circle
+   should appear in the bottom strip. Tap that circle to check the link.
+3. Long-press another link in either member. Verify that a third tab
+   joins the same group. Try a linked image and confirm its target opens.
+4. Switch to normal browsing and check that the private group is absent.
+   Verify the original normal grouping command. Return to incognito and
+   close all private tabs. The private group should disappear.

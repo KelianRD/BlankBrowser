@@ -4,8 +4,8 @@ gradle.beforeProject { p ->
             p.dependencies.add('implementation', p.files('/workspace/android/tunnel-1.0.20260102.aar'))
             p.androidComponents.finalizeDsl { dsl ->
                 dsl.defaultConfig.applicationId = 'com.blank.browser'
-                dsl.defaultConfig.versionCode = 8
-                dsl.defaultConfig.versionName = '1.0.8'
+                dsl.defaultConfig.versionCode = 9
+                dsl.defaultConfig.versionName = '1.0.9'
                 def variant = dsl.buildTypes.getByName('debug')
                 variant.applicationIdSuffix = ''
                 variant.debuggable = false

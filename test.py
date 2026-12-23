@@ -24,13 +24,13 @@ assert any({'http','https'} <= {x.get(attr+'scheme') for x in f.findall('data')}
            'android.intent.category.BROWSABLE' in {x.get(attr+'name') for x in f.findall('category')}
            for f in app.iter('intent-filter'))
 print('Defaults, sign-in guard and merged manifest passed')
-assert manifest.get(attr+'versionCode')=='8'
+assert manifest.get(attr+'versionCode')=='9'
 src=root/'mobile/android/fenix/app/src'
 glyph=src/'debug/res/drawable/ic_launcher_foreground.xml'
 assert (src/'debug/res/drawable/ic_splash_logo.xml').read_bytes()==glyph.read_bytes()
 assert 'StrictModeManager(\n            org.mozilla.fenix.BuildConfig.DEBUG,' in (k/'components/Components.kt').read_text()
 assert 'boolean DEBUG = false;' in (base/'generated/source/buildConfig/debug/org/mozilla/fenix/BuildConfig.java').read_text()
-print('Build 8 splash and StrictMode settings passed')
+print('Build 9 splash and StrictMode settings passed')
 report=next(a for a in app.findall('activity') if a.get(attr+'name')=='org.mozilla.fenix.StartupReport')
 assert report.get(attr+'process')==':startup_report'
 shortcuts=ET.parse(src/'debug/res/xml/shortcuts.xml')
@@ -86,3 +86,9 @@ application=(k/'FenixApplication.kt').read_text()
 assert application.count('StartupReport.install(this)')==1
 assert application.count('StartupReport.mark(this, "Engine setup returned")')==1
 print('Single startup reporter installation verified')
+fragment=(k/'browser/BrowserFragment.kt').read_text()
+assert fragment.count('privateGroupLink(')==1
+assert fragment.count('additionalTabCandidates = tabGroupCandidates')==2
+assert '!tab.content.private' in (k/'browser/TabGroupContextMenuCandidate.kt').read_text()
+assert (k/'browser/PrivateGroupLink.kt').read_bytes()==(Path(__file__).parent/'PrivateGroupLink.kt').read_bytes()
+print('Private link grouping registered for both context menus, with the normal storage guard intact')

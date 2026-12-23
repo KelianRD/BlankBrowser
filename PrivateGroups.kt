@@ -48,6 +48,24 @@ internal class PrivateGroups {
         }
     }
 
+    /** Publish both members together so a new group never appears with just the parent. */
+    fun attachLink(parent: TabSessionState, child: TabSessionState, name: (Int) -> String): Boolean {
+        if (!parent.content.private || !child.content.private ||
+            child.parentId != parent.id || child.id == parent.id) return false
+        data.update { all ->
+            if (all.any { child.id in it.ids }) return false
+            val current = all.find { parent.id in it.ids }
+            if (current != null) {
+                all.map { if (it.id == current.id) it.copy(ids = it.ids + child.id) else it }
+            } else {
+                val taken = all.map { it.name }.toSet()
+                val label = (1..(all.size + 1)).asSequence().map(name).first { it !in taken }
+                all + PrivateGroup(UUID.randomUUID().toString(), label, listOf(parent.id, child.id))
+            }
+        }
+        return true
+    }
+
     fun addPrivateHome(id: String, useCases: org.mozilla.fenix.components.usecases.FenixBrowserUseCases) {
         if (data.value.none { it.id == id }) return
         val newId = useCases.addNewHomepageTab(private = true)
