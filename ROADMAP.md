@@ -14,7 +14,11 @@ Checked items describe source integration. See TESTING.md for actual test covera
       reader, translation, desktop mode, sharing, uploads, PDF and link handling.
 - [ ] Verify all of the above on Android. Check group close/restore, long-press links,
       moving tabs, strip position, fullscreen and keyboard insets in particular.
-- [ ] Finish custom compact menu layout and neutral palette. Audit remaining Firefox
+- [x] Add an upper-corner menu with a fixed navigation row, an active-tab close
+      button, a minimal normal home page and a YouTube background playback helper.
+- [ ] Verify menu placement, active-tab close and lock-screen playback on Pixel.
+      Check Bluetooth pause/resume and the interaction with installed extensions.
+- [ ] Finish the neutral palette. Audit remaining Firefox
       branding, promotional surfaces, debug controls, locale defaults and network traffic.
 - [ ] Obtain independent Mozilla OAuth authorization and a registered redirect.
       Replace the disabled entry points and placeholder in components/FxaServer.kt,

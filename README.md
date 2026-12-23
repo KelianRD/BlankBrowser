@@ -7,7 +7,8 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-4.apk to the phone. Open it in Files, allow installation
+Transfer BlankBrowser-5.apk to the phone. If you have Build 4, leave it installed
+and accept the update prompt to keep your data. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
 Apps → Default apps → Browser app → Blank Browser. Existing Firefox data stays
@@ -17,6 +18,23 @@ Read [test coverage](TESTING.md), [implementation checklist](ROADMAP.md)
 and [build notes](BUILD.md). The repository stores the source changes as an
 overlay on pinned Firefox sources. The personal APK and private signing
 material are excluded from this public repository.
+
+## Build 5
+
+The three-dot menu opens in the upper corner over the current page. Tap outside
+it or use Back to dismiss it. The group strip shows a close button on the active
+tab. Tap another circle to move the button to that tab.
+
+The normal home page shows the Blank mark, a search bar and up to five recent
+searches from the last 30 days. Google is the initial preference where available.
+Your selected engine and history suggestion preferences still apply. The private
+home page keeps its own controls and never displays this list.
+
+For compatible sites, start playback before switching apps or locking the phone.
+Use Android media controls to pause or resume. A bundled helper handles page
+visibility during playback on YouTube mobile, desktop and Music. Sites can still
+stop playback for account restrictions, DRM or inactivity. Closing a picture-in-
+picture window is treated as stopping playback.
 
 ## If the home page disappears
 

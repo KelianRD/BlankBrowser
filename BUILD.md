@@ -51,3 +51,14 @@ checks class-set equality and supplies those classes at the GeckoView Java
 compile output before DEX generation. verify.sh compares all runtime class
 files and checks build markers inside the APK. Review the class count and
 markers when rebasing. This pin does not imply official Firefox distribution.
+
+## Build 5 checks
+
+The base overlay calls interface.py to apply the Fenix and Android Components
+changes and install the playback assets. The signed output is copied to
+`/workspace/shared/downloads/BlankBrowser-5.apk` after verification.
+Use `bash unit.sh` for the selected Fenix JVM tests, `bash unit.sh media`
+for the Android Components media tests and `node playback-test.cjs` for
+simulated page visibility changes. Stop the assembly Gradle daemon with
+`gradle --stop` in the activated environment before switching to tests on
+a memory-constrained builder.

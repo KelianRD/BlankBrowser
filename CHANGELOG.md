@@ -28,3 +28,15 @@
   and disable automatic developer-channel engine debug logs.
 - Read signal code and up to ten library-relative frames from the newest main
   process native crash when Android provides a tombstone. No trace uploads.
+
+# Build 5 (1.0.5)
+
+- Open the three-dot menu as a rounded popup over the page. Keep page controls
+  visible while the list scrolls.
+- Show a close button only on the focused grouped tab. Open a fresh home tab
+  when closing the last normal tab from the strip.
+- Simplify the normal home page to the Blank logo, search and up to five
+  distinct recent searches. Keep history off the private home page.
+- Keep Android media sessions and add a bundled YouTube playback helper
+  adapted from Mozilla webcompat intervention 2060611.
+- Keep Build 4's engine and signing identity.

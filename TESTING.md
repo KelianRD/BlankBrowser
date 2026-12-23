@@ -119,3 +119,45 @@ remain unverified. If it exits again, open Startup report before relaunch.
 94 selected JVM tests passed, including a simulated Android native trace with
 two threads, a private path and an abort message. Only the faulting thread's
 library basename, relative offset and numeric signal data appeared.
+
+## Build 5
+
+The user confirmed that Build 4 stayed open. Build 5 retains the paired engine,
+startup handling and signing certificate. No Android device was available to adb
+and the builder had no KVM device. The device checks below remain open.
+
+The final 1.0.5 APK has versionCode 5, package com.blank.browser and the
+same signer as Build 4. File size is 158,735,560 bytes. SHA-256 is
+`9c6e4b4f5e4669666fc1d8a656124f718163ea45d237de8f25dcf19ab865cb64`.
+Verification passed for the APK signature, ZIP, 16 KiB alignment, 20 ARM64
+libraries, engine resources, 1,281 paired runtime classes, launcher, manifest,
+media foreground service, playback extension assets and DEX markers.
+
+All 108 selected Fenix JVM tests passed across 11 suites with zero errors,
+failures or skips. This includes Compose tests that verify one close button
+across three tabs and click it after switching to the second tab. The callback
+received only the second tab ID. Tests also checked navigation item order, tab
+actions on both menus, search ordering, trimming, deduplication and the
+five-item limit.
+
+The media tests initially lacked offline dependencies. After resolving them
+online, all 85 tests in MediaSessionFeatureTest and MediaSessionServiceDelegateTest
+passed with zero errors, failures or skips. They exercise foreground service
+startup, media notifications, audio focus, play/pause commands and cleanup.
+
+The Node playback simulation checked the origin list, visibility handling for
+playing, paused and ended media, returning to the foreground, closing PiP
+and deferring to an existing Mozilla intervention. It uses a simulated document
+and cannot verify Gecko content-script injection or actual sound.
+
+### Pixel checks still needed
+
+1. Update over Build 4. Check the home page in both themes and verify repeat
+   search, clearing history and private-mode isolation.
+2. Open the menu on home and on a website. Check outside dismissal, Back,
+   pinned buttons, scrolling, landscape and larger fonts.
+3. Switch between grouped tabs, close one with the ×, undo and close the last
+   normal tab. Verify the fresh home tab and that other groups survive.
+4. Play audio on a standard HTML media page and on YouTube. Minimize and lock
+   the phone, then try pause and resume from the lock screen and Bluetooth.
+   Verify that closing PiP stops playback. Sites may enforce their own limits.
