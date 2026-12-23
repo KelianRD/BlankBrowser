@@ -15,8 +15,8 @@ class BlankInterfaceTest {
         assertTrue(recentTerms(emptyList()).isEmpty())
     }
 
-    @Test fun recentSearchesShowFiveNewest() {
-        assertEquals(listOf("8", "7", "6", "5", "4"), recentTerms((1L..8L).map { it to " $it " }))
+    @Test fun recentSearchesShowFourNewest() {
+        assertEquals(listOf("8", "7", "6", "5"), recentTerms((1L..8L).map { it to " $it " }))
     }
 
     @Test fun popupHasFixedNavigationAndTabActions() {
@@ -25,5 +25,7 @@ class BlankInterfaceTest {
         assertEquals(listOf(Back, Forward, Bookmark, Downloads, Refresh), sections.first().items)
         assertEquals(listOf(NewTab, NewPrivateTab, TabGroup), sections[1].items)
         assertEquals(listOf(NewTab, NewPrivateTab), HomeMenuConfiguration.sections().first().items)
+        assertEquals(listOf(IPProtection), sections[2].items)
+        assertEquals(listOf(IPProtection), HomeMenuConfiguration.sections()[1].items)
     }
 }

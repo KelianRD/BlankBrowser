@@ -30,6 +30,8 @@ import org.mozilla.fenix.BrowserDirection''')
                     searching = appState.searchState.isSearchActive,
                     onVisibility = { toolbarView.updateAddressBarVisibility(!it) },
                     onSearch = { sessionControlInteractor.onNavigateSearch() },
+                    onPrivate = { sessionControlInteractor.onPrivateModeButtonClicked(BrowsingMode.Private) },
+                    onHistory = { sessionControlInteractor.onHistoryShowAllClicked() },
                     onRepeat = { term ->
                         val engine = requireComponents.core.store.state.search.selectedOrDefaultSearchEngine
                         if (engine != null && !browsingModeManager.mode.isPrivate) {
@@ -129,6 +131,7 @@ import androidx.compose.ui.platform.LocalConfiguration''')
     section(browser,'        val rest =\n            listOf(', '        return if (shouldShowNavigationItemsAtTheTop)', '''        val rest = listOf(
             MenuSectionConfiguration(TABS_CONTROLS_GROUP_ID, Row, listOf(NewTab, NewPrivateTab, TabGroup),
                 name = R.string.browser_menu_section_new_tab),
+            MenuSectionConfiguration(VPN_GROUP_ID, Row, listOf(IPProtection)),
             MenuSectionConfiguration(LIBRARY_GROUP_ID, Row, listOf(History, Downloads, Bookmarks, Passwords),
                 name = R.string.browser_menu_section_library),
             MenuSectionConfiguration(READER_VIEW_GROUP_ID, Row, listOf(CustomizeReaderView)),
@@ -137,7 +140,6 @@ import androidx.compose.ui.platform.LocalConfiguration''')
                     More(listOf(SummarizePage, MoveToNormalTabs, ReportBrokenSite, Shortcut, SaveToCollection,
                         OpenInApp, SaveAsPdf, Print))),
                 name = R.string.browser_menu_section_tools),
-            MenuSectionConfiguration(VPN_GROUP_ID, Row, listOf(IPProtection)),
             MenuSectionConfiguration(ACCOUNTS_AND_SETTINGS_GROUP_ID, Row, listOf(Settings),
                 name = R.string.browser_menu_section_accounts_and_settings),
             MenuSectionConfiguration(QUIT_GROUP_ID, Row, listOf(Quit)),
@@ -262,3 +264,80 @@ import androidx.compose.ui.platform.LocalConfiguration''')
     }
 
 '''+anchor)
+
+    # Keep the header and the status bar behind the camera cutout white in normal home.
+    change(home,'import androidx.compose.foundation.layout.systemBarsPadding',
+        'import androidx.compose.foundation.layout.systemBarsPadding\nimport androidx.compose.foundation.layout.statusBarsPadding')
+    change(home,'                        Scaffold(\n                            modifier = Modifier.fillMaxSize().systemBarsPadding()', '''                        val whiteHeader = !isPrivateMode && searchBackgroundColor == null
+                        if (whiteHeader) {
+                            Box(Modifier.fillMaxWidth().background(Color.White).statusBarsPadding())
+                        }
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize().systemBarsPadding()''')
+    change(home,'modifier = Modifier.onSizeChanged { topBarHeight = it.height },',
+        '''modifier = Modifier.fillMaxWidth()
+                                        .background(if (whiteHeader) Color.White else Color.Transparent)
+                                        .onSizeChanged { topBarHeight = it.height },''')
+    change(home,'            windowInsetsController.isAppearanceLightNavigationBars = isLightAppearance\n        }',
+        '''            windowInsetsController.isAppearanceLightNavigationBars = isLightAppearance
+        }
+        if (!isPrivateMode && searchBackgroundColor == null) {
+            windowInsetsController.isAppearanceLightStatusBars = true
+        }''')
+    change(k/'theme/StatusBarColorManager.kt',
+        'if (fragment is ExternalAppBrowserFragment || fragment is TabManagementFragment)',
+        'if (fragment is ExternalAppBrowserFragment || fragment is TabManagementFragment || fragment is org.mozilla.fenix.home.HomeFragment)')
+    change(home,'        // Whenever a tab is selected its last access timestamp',
+        '''        if (!browsingModeManager.mode.isPrivate && !components.appStore.state.searchState.isSearchActive) {
+            requireActivity().window.createWindowInsetsController().isAppearanceLightStatusBars = true
+        }
+        // Whenever a tab is selected its last access timestamp''')
+    toolbar=k/'home/toolbar'
+    change(toolbar/'BrowserToolbarMiddleware.kt',
+        '''                HomeToolbarActionConfig(HomeToolbarAction.PrivateMode) {
+                    settings.isHomepageMiddleSearchEnabled
+                },''',
+        '''                HomeToolbarActionConfig(HomeToolbarAction.PrivateMode) {
+                    settings.isHomepageMiddleSearchEnabled && browsingModeManager.mode.isPrivate
+                },''')
+    section(toolbar/'BrowserSimpleToolbar.kt','    // Tint the browser action icons with the wallpaper text color.',
+        '    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(onSurface = browserActionsColor))',
+        '''    val browserActionsColor = if (isPrivateMode) MaterialTheme.colorScheme.onSurface
+        else androidx.compose.ui.graphics.Color(0xFF202124)
+
+''')
+    # Reuse the VPN slot in both standard menus and add it to external custom tabs.
+    shutil.copy(here/'ProtonVpnMenuItemProvider.kt', k/'components/menu/ProtonVpnMenuItemProvider.kt')
+    section(k/'components/menu/MenuItemProvidersFactory.kt',
+        '            FenixMenuItem.IPProtection ->', '            FenixMenuItem.Bookmark ->',
+        '''            FenixMenuItem.IPProtection -> ProtonVpnMenuItemProvider(context, target)
+
+''')
+    change(config/'CustomTabMenuConfiguration.kt','                            OpenInFirefox,',
+        '                            OpenInFirefox,\n                            FenixMenuItem.IPProtection,')
+    change(src/'debug/AndroidManifest.xml','    <application\n        tools:replace="android:name"',
+        '''    <queries>
+        <package android:name="ch.protonvpn.android" />
+    </queries>
+
+    <application
+        tools:replace="android:name"''')
+
+    shutil.copy(here/'BlankHomeTest.kt', tests/'BlankHomeTest.kt')
+    toolbar_test=tests/'home/toolbar/BrowserToolbarMiddlewareTest.kt'
+    change(toolbar_test,'THEN add the stories browser start action and private mode end action',
+        'THEN keep normal home free of a private mode button')
+    change(toolbar_test,'''            assertEquals(3, endActions.size)
+            assertEquals(iconsR.drawable.mozac_ic_private_mode_24, (endActions[0] as ActionButtonRes).drawableResId)
+            assertIs<TabCounterAction>(endActions[1])''','''            assertEquals(2, endActions.size)
+            assertIs<TabCounterAction>(endActions[0])
+            assertTrue(endActions.none { it is ActionButtonRes && it.drawableResId == iconsR.drawable.mozac_ic_private_mode_24 })''')
+    change(toolbar_test,'GIVEN homepage middle search is enabled WHEN clicking the private mode button THEN switch to private browsing',
+        'GIVEN private home WHEN clicking the active private mode button THEN return to normal browsing')
+    change(toolbar_test,'buildMiddlewareAndAddToStore(privateBrowsingController = privateBrowsingController)',
+        '''buildMiddlewareAndAddToStore(
+            browsingModeManager = SimpleBrowsingModeManager(Private),
+            privateBrowsingController = privateBrowsingController,
+        )''')
+    change(toolbar_test, 'verify { privateBrowsingController.handlePrivateModeButtonClicked(Private) }',
+        'verify { privateBrowsingController.handlePrivateModeButtonClicked(Normal) }')

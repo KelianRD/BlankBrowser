@@ -2,6 +2,11 @@ package org.mozilla.fenix.home.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +31,7 @@ import org.mozilla.fenix.ext.components
 internal fun recentTerms(terms: List<Pair<Long, String?>>): List<String> =
     terms.sortedByDescending { it.first }.asSequence()
         .mapNotNull { it.second?.trim()?.takeIf(String::isNotEmpty) }
-        .distinctBy { it.lowercase() }.take(5).toList()
+        .distinctBy { it.lowercase() }.take(4).toList()
 
 @Composable
 internal fun BlankHome(
@@ -34,6 +39,8 @@ internal fun BlankHome(
     onVisibility: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onRepeat: (String) -> Unit,
+    onPrivate: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     val components = LocalContext.current.components
     val settings = components.settings
@@ -51,9 +58,39 @@ internal fun BlankHome(
     }
     LaunchedEffect(searching) { onVisibility(!searching) }
     if (searching) return
+    BlankHomeContent(engine?.name, terms, onSearch, onRepeat, onPrivate, onHistory)
+}
+
+@Composable
+internal fun BlankHomeContent(
+    engineName: String?,
+    terms: List<String>,
+    onSearch: () -> Unit,
+    onRepeat: (String) -> Unit,
+    onPrivate: () -> Unit,
+    onHistory: () -> Unit,
+) {
+    val openPrivate by rememberUpdatedState(onPrivate)
+    val openHistory by rememberUpdatedState(onHistory)
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxSize().background(colors.surface).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+        Modifier.fillMaxSize().background(colors.surface).testTag("blank_home")
+            .pointerInput(Unit) {
+                val threshold = 72.dp.toPx()
+                var distance = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { distance = 0f },
+                    onDragCancel = { distance = 0f },
+                    onDragEnd = {
+                        when {
+                            distance >= threshold -> openPrivate()
+                            distance <= -threshold -> openHistory()
+                        }
+                    },
+                    onHorizontalDrag = { _, amount -> distance += amount },
+                )
+            }
+            .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(56.dp))
@@ -67,22 +104,33 @@ internal fun BlankHome(
             ) {
                 Icon(painterResource(iconsR.drawable.mozac_ic_search_24), null, tint = colors.onSurfaceVariant)
                 Spacer(Modifier.width(14.dp))
-                Text("Search ${engine?.name ?: "Google"} or type a URL",
+                Text("Search ${engineName ?: "Google"} or type a URL",
                     color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.height(12.dp))
-            terms.forEach { term ->
-                Row(
-                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                        .clickable(enabled = engine != null) { onRepeat(term) }
-                        .heightIn(min = 52.dp).padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(painterResource(iconsR.drawable.mozac_ic_history_24), null, Modifier.size(21.dp), tint = colors.onSurfaceVariant)
-                    Spacer(Modifier.width(16.dp))
-                    Text(term, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(4) { index ->
+                    val term = terms.getOrNull(index)
+                    if (term == null) {
+                        Spacer(Modifier.weight(1f))
+                    } else {
+                        Column(
+                            modifier = Modifier.weight(1f).aspectRatio(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(colors.surfaceContainerHigh)
+                                .clickable(enabled = engineName != null) { onRepeat(term) }
+                                .padding(horizontal = 5.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(painterResource(iconsR.drawable.mozac_ic_history_24), null,
+                                Modifier.size(21.dp), tint = colors.onSurfaceVariant)
+                            Spacer(Modifier.height(6.dp))
+                            Text(term, style = MaterialTheme.typography.labelMedium, color = colors.onSurface,
+                                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }

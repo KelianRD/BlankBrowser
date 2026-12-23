@@ -56,7 +56,7 @@ public final class StartupReport extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        StringBuilder text=new StringBuilder("Blank Browser · Build 5\n\nLast startup\n");
+        StringBuilder text=new StringBuilder("Blank Browser · Build 6\n\nLast startup\n");
         try (BufferedReader in=new BufferedReader(new InputStreamReader(openFileInput(FILE)))) {
             String line;
             while ((line=in.readLine())!=null && text.length()<2500) text.append(line).append("\n");

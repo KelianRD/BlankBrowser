@@ -19,6 +19,8 @@ else
         --tests "org.mozilla.fenix.HomeActivityTest"
         --tests "org.mozilla.fenix.StartupReportTest"
         --tests "org.mozilla.fenix.BlankInterfaceTest"
+        --tests "org.mozilla.fenix.BlankHomeTest"
+        --tests "org.mozilla.fenix.home.toolbar.BrowserToolbarMiddlewareTest"
         --tests "org.mozilla.fenix.tabgroups.strip.TabGroupsStripContentTest"
     )
 fi
