@@ -146,7 +146,7 @@ import androidx.compose.ui.platform.LocalConfiguration''')
         )
 ''')
     h=config/'HomeMenuConfiguration.kt'
-    change(h,'items = listOf(DefaultBrowserBanner)', 'items = listOf(FenixMenuItem.NewTab, FenixMenuItem.NewPrivateTab)')
+    change(h,'items = listOf(DefaultBrowserBanner)', 'items = listOf(FenixMenuItem.NewTab, FenixMenuItem.NewPrivateTab, FenixMenuItem.TabGroup)')
     change(h,'id = LIBRARY_GROUP_ID,\n                presentationMode = Grid,',
         'id = LIBRARY_GROUP_ID,\n                presentationMode = Row,')
     change(h,'items = listOf(MozillaAccount, CustomizeHomepage, Settings)', 'items = listOf(Settings)')
@@ -213,7 +213,7 @@ import androidx.compose.ui.platform.LocalConfiguration''')
                 .testTag(TabGroupsTestTag.TAB_GROUPS_STRIP_TAB),
             contentAlignment = Alignment.Center,
         ) {
-            Favicon(url = tab.url, size = FirefoxTheme.layout.size.static300, shape = CircleShape)
+            Favicon(url = tab.url, isPrivate = tab.isPrivate, size = FirefoxTheme.layout.size.static300, shape = CircleShape)
         }
         if (tab.isFocused) {
             Box(
@@ -409,3 +409,130 @@ import androidx.compose.ui.platform.LocalConfiguration''')
             <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
         </service>''')
     shutil.copy(here/'BlankProtectionTest.kt', tests/'BlankProtectionTest.kt')
+
+    # Mode changes select the most recently used tab. Only an empty destination needs a first tab.
+    for name in ['PrivateGroups.kt', 'PrivateGroupControls.kt']:
+        shutil.copy(here/name, k/'tabgroups'/name)
+    shutil.copy(here/'BlankTabsTest.kt', tests/'BlankTabsTest.kt')
+    use=k/'components/usecases/FenixBrowserUseCases.kt'
+    change(use,'import mozilla.components.concept.engine.utils.ABOUT_HOME_URL',
+        'import mozilla.components.concept.engine.utils.ABOUT_HOME_URL\nimport org.mozilla.fenix.tabgroups.lastTabForMode')
+    change(use,'    private val profiler: Profiler?,\n) {','''    private val profiler: Profiler?,
+    private val browserStore: mozilla.components.browser.state.store.BrowserStore? = null,
+) {
+    internal fun resumeMode(private: Boolean) {
+        val existing = browserStore?.state?.lastTabForMode(private)
+        if (existing != null) tabsUseCases.selectTab(existing.id)
+        else addNewHomepageTab(private = private)
+    }
+''')
+    change(k/'components/UseCases.kt','FenixBrowserUseCases(\n            appStore = appStore.value,',
+        'FenixBrowserUseCases(\n            browserStore = store.value,\n            appStore = appStore.value,')
+    change(k/'home/privatebrowsing/controller/PrivateBrowsingController.kt',
+        'fenixBrowserUseCases.addNewHomepageTab(private = newMode.isPrivate)',
+        'fenixBrowserUseCases.resumeMode(private = newMode.isPrivate)')
+    for suffix,mode,label in [('NewPrivateTab','Private','Switch to incognito'),('NewTab','Normal','Switch to normal')]:
+        path=k/('browser/menu/'+suffix+'MenuItemProvider.kt')
+        change(path,'    override val itemsFlow:', '''    private val switchingMode = (target == MenuTarget.Home || target == MenuTarget.BrowserTab) &&
+        browsingModeManager.mode != BrowsingMode.'''+mode+'''
+    override val itemsFlow:''')
+        change(path,'DEFAULT_MENU_ITEM.copy(onClickEvent = MenuAction.Navigate.'+suffix,
+            '''DEFAULT_MENU_ITEM.copy(
+                title = if (switchingMode) MenuItemTitle(Text.String("'''+label+'''")) else DEFAULT_MENU_ITEM.title,
+                onClickEvent = MenuAction.Navigate.'''+suffix)
+        change(path, '        browsingModeManager.mode = BrowsingMode.'+mode+'\n\n        if (settings.enableHomepageAsNewTab)',
+            '''        if (switchingMode && settings.enableHomepageAsNewTab) {
+            menu.dismiss()
+            fenixBrowserUseCases.resumeMode(private = BrowsingMode.'''+mode+'''.isPrivate)
+            browsingModeManager.mode = BrowsingMode.'''+mode+'''
+            return
+        }
+        browsingModeManager.mode = BrowsingMode.'''+mode+'''
+
+        if (settings.enableHomepageAsNewTab)''')
+
+    # Private grouping never sends labels, IDs or membership to the normal tab group repository.
+    change(h,'items = listOf(FenixMenuItem.NewTab, FenixMenuItem.NewPrivateTab),',
+        'items = listOf(FenixMenuItem.NewTab, FenixMenuItem.NewPrivateTab, FenixMenuItem.TabGroup),')
+    change(k/'components/menu/MenuItemProvidersFactory.kt',
+        '            FenixMenuItem.TabGroup ->\n                TabGroupMenuItemProvider(',
+        '''            FenixMenuItem.TabGroup ->
+                if ((target == MenuTarget.Home || target == MenuTarget.BrowserTab) && appStore.state.mode.isPrivate)
+                    org.mozilla.fenix.tabgroups.PrivateGroupMenu(context)
+                else TabGroupMenuItemProvider(''')
+    change(k/'tabgroups/strip/redux/TabGroupsStripState.kt','        val isFocused: Boolean,',
+        '        val isFocused: Boolean,\n        val isPrivate: Boolean = false,')
+    change(strip,'Favicon(url = tab.url, size = FirefoxTheme.layout.size.static300, shape = CircleShape)',
+        'Favicon(url = tab.url, isPrivate = tab.isPrivate, size = FirefoxTheme.layout.size.static300, shape = CircleShape)')
+    change(host,'import org.mozilla.fenix.theme.FirefoxTheme',
+        'import org.mozilla.fenix.theme.FirefoxTheme\nimport mozilla.components.lib.state.ext.observeAsComposableState\nimport mozilla.components.browser.state.selector.selectedTab')
+    change(host, '    val state by store.stateFlow.collectAsState()', '''    if (!androidx.compose.ui.platform.LocalInspectionMode.current) {
+        val hostContext = androidx.compose.ui.platform.LocalContext.current
+        val mode by hostContext.components.appStore.observeAsComposableState { it.mode.isPrivate }
+        val selectedPrivate by hostContext.components.core.store.observeAsComposableState {
+            it.selectedTab?.content?.private
+        }
+        if (mode != selectedPrivate) return
+        if (mode) {
+            PrivateStrip(hostContext, listState, modifier, containerColor)
+            return
+        }
+    }
+    val state by store.stateFlow.collectAsState()''')
+    middleware=k/'tabgroups/middleware/TabGroupMiddleware.kt'
+    change(middleware,'import mozilla.components.lib.state.Store',
+        'import mozilla.components.lib.state.Store\nimport org.mozilla.fenix.tabgroups.privateGroups')
+    change(middleware,'        next(action)\n\n        when (action) {\n            is TabListAction -> processAction(action)',
+        '''        val before = store.state
+        next(action)
+
+        when (action) {
+            is TabListAction.RemoveTabAction -> {
+                privateGroups.remove(setOf(action.tabId))
+                if (before.tabs.none { it.id == action.tabId && it.content.private }) processAction(action)
+            }
+            is TabListAction.RemoveTabsAction -> {
+                val removed = action.tabIds.toSet()
+                privateGroups.remove(removed)
+                val privateIds = before.tabs.filter { it.content.private }.map { it.id }.toSet()
+                val normal = action.tabIds.filterNot { it in privateIds }
+                if (normal.isNotEmpty()) processAction(action.copy(tabIds = normal))
+            }
+            TabListAction.RemoveAllPrivateTabsAction -> privateGroups.clear()
+            is TabListAction.RemoveAllTabsAction -> {
+                privateGroups.clear()
+                processAction(action)
+            }
+            is TabListAction -> processAction(action)''')
+    middleware.write_text(middleware.read_text().replace(' // Tab groups are not supported in Private browsing',''))
+    tray=k/'tabstray/ui/tabpage/PrivateTabsPage.kt'
+    change(tray,'import androidx.compose.runtime.Composable', '''import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import org.mozilla.fenix.tabgroups.privateGroups
+import org.mozilla.fenix.tabgroups.PrivateGroupFilters''')
+    change(tray,'''            TabLayout(
+                tabs = state.tabs,''','''            val groups = privateGroups.groups.collectAsState().value
+            val filter = remember { mutableStateOf<String?>(null) }
+            val group = groups.find { it.id == filter.value }
+            val members = if (group == null) state.tabs else state.tabs.filter { it.id in group.ids }
+            Column {
+                if (groups.isNotEmpty()) PrivateGroupFilters(groups, group?.id) { filter.value = it }
+                TabLayout(
+                tabs = members,''')
+    change(tray,'selectedItemIndex = state.selectedItemIndex,',
+        'selectedItemIndex = if (group == null) state.selectedItemIndex else members.indexOfFirst { it.isFocused }.coerceAtLeast(0),')
+    change(tray,'            )\n        }\n    }\n}\n\n/**\n * UI for displaying the empty state',
+        '                )\n            }\n        }\n    }\n}\n\n/**\n * UI for displaying the empty state')
+    controllerTest=tests/'home/privatebrowsing/DefaultPrivateBrowsingControllerTest.kt'
+    for mode in ['true','false']:
+        change(controllerTest, 'fenixBrowserUseCases.addNewHomepageTab(private = '+mode+')',
+            'fenixBrowserUseCases.resumeMode(private = '+mode+')')
+    controllerTest.write_text(controllerTest.read_text().replace(
+        'THEN open a new homepage tab in private browsing mode', 'THEN resume normal browsing').replace(
+        'THEN open a new homepage tab in normal browsing mode', 'THEN resume private browsing'))
+    for suffix,mode in [('NewPrivateTab','Private'),('NewTab','Normal')]:
+        change(tests/('browser/menu/'+suffix+'MenuItemProviderTest.kt'),
+            'private val browsingModeManager: BrowsingModeManager = mockk(relaxed = true)',
+            'private val browsingModeManager: BrowsingModeManager = mockk(relaxed = true) { every { mode } returns BrowsingMode.'+mode+' }')

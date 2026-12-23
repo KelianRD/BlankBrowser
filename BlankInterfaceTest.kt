@@ -24,7 +24,7 @@ class BlankInterfaceTest {
         assertTrue(sections.first().isSticky)
         assertEquals(listOf(Back, Forward, Bookmark, Downloads, Refresh), sections.first().items)
         assertEquals(listOf(NewTab, NewPrivateTab, TabGroup), sections[1].items)
-        assertEquals(listOf(NewTab, NewPrivateTab), HomeMenuConfiguration.sections().first().items)
+        assertEquals(listOf(NewTab, NewPrivateTab, TabGroup), HomeMenuConfiguration.sections().first().items)
         assertEquals(listOf(IPProtection), sections[2].items)
         assertEquals(listOf(IPProtection), HomeMenuConfiguration.sections()[1].items)
     }

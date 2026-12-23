@@ -61,3 +61,14 @@
 - Replace the external Proton VPN launcher with a native panel for importing,
   selecting and connecting WireGuard profiles. Scope routes to Blank, use
   Android Keystore for local encryption and display handshake-based status.
+
+# Build 8 (1.0.8)
+
+- Resume the last active tab on mode switches. Create a first home tab
+  only when the destination mode is empty.
+- Change the gesture on private home to swipe left for normal browsing.
+  The right swipe on private home has no action.
+- Add private-only groups with in-memory membership, private favicons,
+  a group strip, an editor, and filters in the unlocked private tray.
+  Discard an empty group when its last member closes.
+- Install the startup diagnostic handler once even after repeated builds.

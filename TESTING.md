@@ -237,3 +237,48 @@ No Android device was attached to adb.
    changing networks, airplane mode, server switching, Android VPN revocation,
    both disconnect controls and profile removal. Do not rely on the VPN
    until routing is confirmed. There is no kill switch.
+
+## Build 8
+
+The 225 selected Fenix JVM tests passed across 19 suites with no errors,
+failures or skips. Tests exercised both swipe directions, search suppression,
+home and website menu switches, reselecting a different tab, an empty mode,
+unchanged tab counts and fallback after a tab closes. The tests used real
+BrowserStore reducers and intercepted engine page loads.
+
+Private group checks covered creating and moving groups in Compose, tray
+filter actions, exclusive membership, group plus, last-member cleanup,
+clearing all private tabs and withholding private IDs from the persistent
+normal group repository. The tests did not exercise a live phone window.
+Applying the overlay twice produced the same FenixApplication source with
+one startup report installation. The final overlay matched the tested
+versions of all 17 Kotlin files affected by this build.
+
+The signed ARM64 APK is com.blank.browser 1.0.8, versionCode 8. The
+download matches the build output byte for byte. It is 160,218,643 bytes
+and its SHA-256 is
+`65173643b5ba83c365df2b1bc151ad2744439ce2acd1963a28788cde6a77e7e5`.
+The signing certificate matches Build 7. ZIP integrity, 16 KiB alignment,
+23 native libraries, 1,281 paired GeckoView classes, engine assets, launch
+markers, manifest and mode/group wiring checks passed. The playback script
+simulation and Playwright protection fixtures also passed. No device was
+attached to adb.
+
+### Pixel checks still needed
+
+1. Update over Build 7. Open two different sites in each mode. Choose an
+   older tab, then use the three-dot menu to switch modes several times.
+   Check the selected pages, their Back histories and the tab count.
+2. On normal home swipe right into incognito. On private home swipe right
+   and check that nothing changes, then swipe left to return to normal.
+   Try again after closing all private tabs. The first entry into an empty
+   mode should open a single home tab.
+3. In incognito open Private tab groups on home and on a website. Create
+   two groups, add a new tab with the strip plus, move a tab between groups,
+   rename a group and filter the private tray. Verify the active close
+   button, group selection and the All private tabs filter.
+4. Switch to normal and check that private group names are absent from
+   the strip, tab groups page and group picker. Ensure the private tray
+   reveals no labels while locked. Return to incognito and check that
+   both groups remain. Close all private tabs and verify that no private
+   groups reappear. Check that normal groups survive these operations.

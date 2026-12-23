@@ -7,7 +7,7 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-7.apk to the phone. If you have Build 6, leave it installed
+Transfer BlankBrowser-8.apk to the phone. If you have Build 7, leave it installed
 and accept the update prompt to keep your data. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
@@ -19,16 +19,38 @@ and [build notes](BUILD.md). The repository stores the source changes as an
 overlay on pinned Firefox sources. The personal APK and private signing
 material are excluded from this public repository.
 
-## Build 7
+## Build 8
 
 The three-dot menu opens in the upper corner over the current page. Tap outside
 it or use Back to dismiss it. The group strip shows a close button on the active
 tab. Tap another circle to move the button to that tab.
 
-The normal home page has a white header with dark controls. Swipe right across
-the home page to open a private tab or left to see History. Swipe right again on the
-private home page to return to normal browsing. These gestures are inactive
-while searching. Search uses a neutral grey background in both themes.
+### Switching modes
+
+Swipe right on normal home to resume incognito, or left for History. On
+private home swipe **left** to return to normal browsing. Swiping right
+on private home does nothing. Search and web pages keep their own touch
+controls. Search uses grey in both themes.
+
+Use **⋮ → Switch to incognito** or **Switch to normal** on a website.
+Switching resumes the most recently used open tab in the other mode.
+If it has no tabs, Blank opens its first home tab. The new tab command
+in the current mode still creates a tab.
+
+### Private groups
+
+On a private tab open **⋮ → Private tab groups**, enter a name and tap
+**Create group**. Use **+** on the group strip to add a private tab.
+Use the same menu on another private tab to add it to an existing group.
+Use the expand arrow to rename the group, move or remove the current tab,
+open another group or ungroup the tabs. Ungrouping keeps the tabs open.
+In the unlocked private tab tray, tap a group name to filter the list.
+
+Private groups stay in memory while switching modes. Closing the final
+member removes that group. Closing all private tabs or ending the app
+process clears the private groups. Normal groups remain separate.
+
+### Home
 
 Below the Blank mark and search bar, tap a square to repeat one of your four
 most recent distinct searches from the last 30 days. Google is the initial preference where available.

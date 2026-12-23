@@ -138,7 +138,7 @@ internal fun BlankHomeContent(
     }
 }
 
-/** On the private home screen only a deliberate rightward swipe exits private mode. */
+/** On the private home screen only a deliberate leftward swipe exits private mode. */
 @Composable
 internal fun Modifier.privateHomeSwipe(enabled: Boolean, onNormal: () -> Unit): Modifier {
     if (!enabled) return this
@@ -149,7 +149,7 @@ internal fun Modifier.privateHomeSwipe(enabled: Boolean, onNormal: () -> Unit): 
         detectHorizontalDragGestures(
             onDragStart = { distance = 0f },
             onDragCancel = { distance = 0f },
-            onDragEnd = { if (distance >= threshold) exit() },
+            onDragEnd = { if (distance <= -threshold) exit() },
             onHorizontalDrag = { _, amount -> distance += amount },
         )
     }

@@ -68,15 +68,15 @@ class BlankHomeTest {
         assertEquals(listOf("weather", "music", "maps", "cinema", "search"), events)
     }
 
-    @Test fun rightSwipeOnPrivateHomeReturnsToNormalButLeftSwipeDoesNothing() {
+    @Test fun leftSwipeOnPrivateHomeReturnsToNormalButRightSwipeDoesNothing() {
         compose.setContent {
             Box(Modifier.fillMaxSize().testTag("privateHome").privateHomeSwipe(true) { events.add("normal") })
         }
         val home = compose.onNodeWithTag("privateHome")
-        home.performTouchInput { swipeLeft() }
+        home.performTouchInput { swipeRight() }
         home.performTouchInput { swipeUp() }
         assertTrue(events.isEmpty())
-        home.performTouchInput { swipeRight() }
+        home.performTouchInput { swipeLeft() }
         assertEquals(listOf("normal"), events)
     }
 
@@ -84,7 +84,7 @@ class BlankHomeTest {
         compose.setContent {
             Box(Modifier.fillMaxSize().testTag("privateSearch").privateHomeSwipe(false) { events.add("normal") })
         }
-        compose.onNodeWithTag("privateSearch").performTouchInput { swipeRight() }
+        compose.onNodeWithTag("privateSearch").performTouchInput { swipeLeft() }
         assertTrue(events.isEmpty())
     }
 

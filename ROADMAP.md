@@ -17,7 +17,11 @@ Checked items describe source integration. See TESTING.md for actual test covera
 - [x] Add an upper-corner menu with a fixed navigation row, an active-tab close
       button, a minimal normal home page and a YouTube background playback helper.
 - [x] Add a white normal home header, square search tiles, right swipe for
-      private browsing, left swipe for history and right swipe back to normal.
+      private browsing, left swipe for history and left swipe back to normal
+      from private home. Resume the last used tab in each mode.
+- [x] Add memory-only private groups, a private group editor, group strip
+      and filters in the unlocked private tab tray.
+- [ ] Verify private lock, filters, switching and last-tab cleanup on Pixel.
 - [x] Add neutral search surfaces, a bundled popup and Cast helper and
       first-launch installation of uBlock Origin through Mozilla Add-ons.
 - [x] Replace the app launcher with an in-browser WireGuard profile panel

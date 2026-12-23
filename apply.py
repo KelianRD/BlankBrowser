@@ -100,8 +100,15 @@ edit(src/'test/java/org/mozilla/fenix/FenixApplicationTest.kt',
 
 # A separate process can show the last startup even when the browser process is gone.
 shutil.copy(Path(__file__).with_name('StartupReport.java'), k/'StartupReport.java')
-edit(k/'FenixApplication.kt','            setupEarlyMain()\n            setupPostMegazord()',
-     '            StartupReport.install(this)\n            setupEarlyMain()\n            setupPostMegazord()\n            StartupReport.mark(this, "Engine setup returned")')
+# Normalize already-patched trees as well as clean sources. The setup calls
+# remain inside the replacement, so a plain substring edit would nest handlers.
+p=k/'FenixApplication.kt'
+setup='            setupEarlyMain()\n            setupPostMegazord()'
+install_line='            StartupReport.install(this)\n'
+mark_line='\n            StartupReport.mark(this, "Engine setup returned")'
+s=p.read_text().replace(install_line,'').replace(mark_line,'')
+assert s.count(setup)==1
+p.write_text(s.replace(setup,install_line+setup+mark_line))
 p=k/'HomeActivity.kt'
 if 'StartupReport.mark(' not in p.read_text():
     for method,stage in [('onResume','Resumed'),('onStop','Stopped'),('onDestroy','Destroyed')]:

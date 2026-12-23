@@ -24,13 +24,13 @@ assert any({'http','https'} <= {x.get(attr+'scheme') for x in f.findall('data')}
            'android.intent.category.BROWSABLE' in {x.get(attr+'name') for x in f.findall('category')}
            for f in app.iter('intent-filter'))
 print('Defaults, sign-in guard and merged manifest passed')
-assert manifest.get(attr+'versionCode')=='7'
+assert manifest.get(attr+'versionCode')=='8'
 src=root/'mobile/android/fenix/app/src'
 glyph=src/'debug/res/drawable/ic_launcher_foreground.xml'
 assert (src/'debug/res/drawable/ic_splash_logo.xml').read_bytes()==glyph.read_bytes()
 assert 'StrictModeManager(\n            org.mozilla.fenix.BuildConfig.DEBUG,' in (k/'components/Components.kt').read_text()
 assert 'boolean DEBUG = false;' in (base/'generated/source/buildConfig/debug/org/mozilla/fenix/BuildConfig.java').read_text()
-print('Build 7 splash and StrictMode settings passed')
+print('Build 8 splash and StrictMode settings passed')
 report=next(a for a in app.findall('activity') if a.get(attr+'name')=='org.mozilla.fenix.StartupReport')
 assert report.get(attr+'process')==':startup_report'
 shortcuts=ET.parse(src/'debug/res/xml/shortcuts.xml')
@@ -72,3 +72,17 @@ assert 'privateHomeSwipe(appState.mode.isPrivate && !appState.searchState.isSear
 for path in ['home/toolbar/HomeToolbarComposable.kt','search/awesomebar/AwesomeBarComposable.kt']:
     assert '0xFF252525' in (k/path).read_text() and '0xFFEAEAEA' in (k/path).read_text()
 print('VPN service and private panel, extension assets, private gesture and grey search settings passed')
+assert 'distance <= -threshold' in (k/'home/ui/BlankHome.kt').read_text()
+assert 'resumeMode(private = newMode.isPrivate)' in (k/'home/privatebrowsing/controller/PrivateBrowsingController.kt').read_text()
+for name in ['NewPrivateTab', 'NewTab']:
+    assert 'resumeMode(' in (k/('browser/menu/'+name+'MenuItemProvider.kt')).read_text()
+assert 'PrivateGroupMenu(context)' in (k/'components/menu/MenuItemProvidersFactory.kt').read_text()
+assert 'PrivateGroupFilters(groups' in (k/'tabstray/ui/tabpage/PrivateTabsPage.kt').read_text()
+assert 'isPrivate = tab.isPrivate' in (k/'tabgroups/strip/TabGroupsStripContent.kt').read_text()
+assert 'TabListAction.RemoveAllPrivateTabsAction -> privateGroups.clear()' in (k/'tabgroups/middleware/TabGroupMiddleware.kt').read_text()
+print('Mode selection, private group menu, cleanup, tray and strip wiring passed')
+
+application=(k/'FenixApplication.kt').read_text()
+assert application.count('StartupReport.install(this)')==1
+assert application.count('StartupReport.mark(this, "Engine setup returned")')==1
+print('Single startup reporter installation verified')

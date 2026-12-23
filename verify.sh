@@ -31,7 +31,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
  print(len(libs),'ARM64 libraries verified')
 PY
 sha256sum "$p"
-grep -q "versionCode='7'" /tmp/badging.txt
+grep -q "versionCode='8'" /tmp/badging.txt
 python3 - "$p" <<'PY'
 import sys,zipfile,io
 with zipfile.ZipFile('target.maven.zip') as archive, zipfile.ZipFile(sys.argv[1]) as apk:
@@ -54,7 +54,7 @@ with zipfile.ZipFile('blank-geckoview.jar') as engine:
 with zipfile.ZipFile(sys.argv[1]) as apk:
     dex=[apk.read(n) for n in apk.namelist() if n.endswith('.dex') and '/' not in n]
     for marker in (b'20261218144139',b'MOZ_DISABLE_SIG_HANDLER=1',b'NativeReport;',
-                   b'BlankVpnService;', b'ublock-origin', b'BlankHomeKt;', b'blank_close_active_tab', b'playback@blank.browser'):
+                   b'BlankVpnService;', b'ublock-origin', b'PrivateGroups;', b'BlankHomeKt;', b'blank_close_active_tab', b'playback@blank.browser'):
         assert any(marker in d for d in dex),marker
 print('1281 paired GeckoView classes and APK runtime markers verified')
 PY

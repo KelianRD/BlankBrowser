@@ -22,6 +22,11 @@ else
         --tests "org.mozilla.fenix.BlankInterfaceTest"
         --tests "org.mozilla.fenix.BlankHomeTest"
         --tests "org.mozilla.fenix.BlankProtectionTest"
+        --tests "org.mozilla.fenix.BlankTabsTest"
+        --tests "org.mozilla.fenix.browser.menu.NewTabMenuItemProviderTest"
+        --tests "org.mozilla.fenix.browser.menu.NewPrivateTabMenuItemProviderTest"
+        --tests "org.mozilla.fenix.home.privatebrowsing.DefaultPrivateBrowsingControllerTest"
+        --tests "org.mozilla.fenix.tabgroups.middleware.TabGroupMiddlewareTest"
         --tests "org.mozilla.fenix.home.toolbar.BrowserToolbarMiddlewareTest"
         --tests "org.mozilla.fenix.tabgroups.strip.TabGroupsStripContentTest"
     )
