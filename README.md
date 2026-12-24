@@ -7,7 +7,7 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-9.apk to the phone. If you have Build 8, leave it installed
+Transfer BlankBrowser-10.apk to the phone. If you have Build 9, leave it installed
 and accept the update prompt to keep your data. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
@@ -108,3 +108,13 @@ opening the browser again. The separate report process displays the last launch
 markers and recent Android main-process exit codes on Android 11 or later. A
 package update or manual force stop may also appear. The report does not send
 anything. The next main-process start replaces the private startup record.
+
+## Floating AI Hub
+
+Tap the Blank logo in the lower right on a tab. Drag it to reposition it,
+or long-press it to hide it on that tab. Use **Settings → AI Hub** to
+restore it, disable it globally or configure a provider. The default works
+locally for passage search, source excerpts, supported browser commands
+and Gecko page translation. Generative chat, rewriting, cross-language
+summaries and selected-text translation need a configured provider.
+See [AI Hub setup and privacy](AI-HUB.md) for the controls and limits.

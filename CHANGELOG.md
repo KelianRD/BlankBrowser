@@ -79,3 +79,13 @@
   private tab** in both versions of the long-press link menu. Keep the
   source tab selected. Group it with the linked page or append the new
   private tab to its existing group. Use the link target on linked images.
+
+# Build 10 (1.0.10)
+
+* Add the Blank logo bubble and four native tools to the homepage and web tabs.
+* Add opt-in streaming providers, Android Keystore encryption, per-tab history
+  controls, evidence review and private-mode restrictions.
+* Read websites, selections and supported text PDFs. Add local excerpts,
+  on-device Gecko page translation, optional AI analysis and translation.
+* Add a local command planner with separate permissions and approval on each
+  step. There is no model-driven script execution or automated submission.

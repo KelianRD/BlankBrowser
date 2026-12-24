@@ -52,11 +52,11 @@ compile output before DEX generation. verify.sh compares all runtime class
 files and checks build markers inside the APK. Review the class count and
 markers when rebasing. This pin does not imply official Firefox distribution.
 
-## Build 9 checks
+## Build 10 checks
 
 The base overlay calls interface.py to apply the Fenix and Android Components
 changes and install the playback assets. The signed output is copied to
-`/workspace/shared/downloads/BlankBrowser-9.apk` after verification.
+`/workspace/shared/downloads/BlankBrowser-10.apk` after verification.
 Use `bash unit.sh` for the selected Fenix JVM tests, `bash unit.sh media`
 for the Android Components media tests and `node playback-test.cjs` for
 simulated page visibility changes. Stop the assembly Gradle daemon with
@@ -70,3 +70,17 @@ The environment also needs Chromium and Playwright for
 it is outside /usr/bin. The test uses a local fixture with intercepted
 requests. The actual add-on installation uses the device's network and
 normal Gecko permission handling.
+
+The Hub uses existing Compose, Android Components and GeckoView APIs. The
+overlay in interface.py copies the hub Kotlin files under org.mozilla.fenix.hub
+and the built-in content script under assets/extensions/blank-hub. No new
+SDK, cloud account or API credential is required to build. Use
+`node hub-test.cjs` to exercise the content script with a local Chromium
+fixture. The Fenix test selection in unit.sh includes HubTest. For full lint
+use the same Gradle environment with `fenix:lintDebug` and the lint tooling
+for the pinned Android Gradle plugin.
+
+After assembling, use the activated environment and run
+`python3 hub-transport-test.py`. It loads the compiled client and cached
+JVM dependencies. The fixture uses an ephemeral TLS certificate for a
+loopback server and a test-only trust store. It needs no provider account.

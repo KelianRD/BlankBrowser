@@ -562,3 +562,62 @@ import org.mozilla.fenix.tabgroups.PrivateGroupFilters''')
                 }
             },
         )''')
+
+    # The Hub is a sibling of the engine view. It must not reparent the engine or change the page layout.
+    hub=k/'hub'
+    hub.mkdir(exist_ok=True)
+    for path in (here/'hub').glob('Hub*.kt'):
+        dest=tests/'hub' if path.name.endswith('Test.kt') else hub
+        dest.mkdir(exist_ok=True)
+        shutil.copy(path,dest/path.name)
+    shutil.copytree(here/'hub/bridge',src/'main/assets/extensions/blank-hub',dirs_exist_ok=True)
+    change(k/'components/Core.kt','                WebCompatFeature.install(it)',
+        '''                WebCompatFeature.install(it)
+                it.installBuiltInWebExtension(
+                    id = "hub@blank.browser",
+                    url = "resource://android/assets/extensions/blank-hub/",
+                    onSuccess = { extension -> org.mozilla.fenix.hub.HubBridge.extension.value = extension },
+                    onError = { android.util.Log.w("Blank", "Reading bridge unavailable") },
+                )''')
+    change(k/'browser/BaseBrowserFragment.kt','        initializeUI(view)\n\n        appLinksFeature.set(',
+        '''        initializeUI(view)
+        if (this is BrowserFragment && customTabSessionId == null) {
+            org.mozilla.fenix.hub.attachHub(view) { probeToolbarHeights() }
+        }
+
+        appLinksFeature.set(''')
+    change(home,'''                                microsurvey = appState.value.microsurvey.current,
+                            )
+                        }
+                    }
+                }
+
+                LaunchedEffect(Unit) {
+                    onFirstHomepageFrameDrawn()''',
+        '''                                microsurvey = appState.value.microsurvey.current,
+                            )
+                        }
+                        org.mozilla.fenix.hub.HubLayer(topBarHeight, bottomBarHeight)
+                    }
+                }
+
+                LaunchedEffect(Unit) {
+                    onFirstHomepageFrameDrawn()''')
+    change(k/'settings/SettingsFragment.kt','        setPreferencesFromResource(R.xml.preferences, rootKey)',
+        '''        setPreferencesFromResource(R.xml.preferences, rootKey)
+        org.mozilla.fenix.hub.addHubPreference(this)''')
+    change(middleware,'''            else -> {}
+        }
+    }
+
+    internal fun processAction(action: TabListAction) {''',
+        '''            else -> {}
+        }
+        if (action is TabListAction && before.tabs.size > store.state.tabs.size) {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                org.mozilla.fenix.hub.Hub.prune(store.state.tabs.map { it.id }.toSet())
+            }
+        }
+    }
+
+    internal fun processAction(action: TabListAction) {''')

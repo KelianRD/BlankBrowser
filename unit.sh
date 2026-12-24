@@ -23,6 +23,7 @@ else
         --tests "org.mozilla.fenix.BlankHomeTest"
         --tests "org.mozilla.fenix.BlankProtectionTest"
         --tests "org.mozilla.fenix.BlankTabsTest"
+        --tests "org.mozilla.fenix.hub.HubTest"
         --tests "org.mozilla.fenix.browser.PrivateGroupLinkTest"
         --tests "org.mozilla.fenix.browser.TabGroupContextMenuCandidateTest"
         --tests "org.mozilla.fenix.browser.menu.NewTabMenuItemProviderTest"

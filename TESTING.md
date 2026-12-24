@@ -313,3 +313,79 @@ label in the packaged resources. No device was attached to adb.
 4. Switch to normal browsing and check that the private group is absent.
    Verify the original normal grouping command. Return to incognito and
    close all private tabs. The private group should disappear.
+
+## Build 10 (1.0.10)
+
+The overlay applied twice to the staged Firefox tree. Gradle
+`fenix:assembleDebug` succeeded in 4m57s on the incremental run. Kotlin
+warnings are fatal here. The deprecated IME flag was replaced. Android DEX
+conversion also uncovered two invalid compiler markers from labeled returns
+in a Compose key block. Moving the checks out of that block fixed packaging.
+
+The signed ARM64 APK contains 160,343,282 bytes. SHA-256
+`59f42195f0dd7a47298b64203f0da33d365c79febdbdfb595c38538289404794`.
+The app ID is com.blank.browser. Build 9 and 10 had identical signing
+certificate SHA-256 digests. The source, manifest, APK signature, CRC,
+16 KiB alignment, 23 ARM64 libraries, engine assets, 1,281 paired GeckoView
+classes and packaged Hub script checks passed. There is no new runtime
+dependency or credential in the APK.
+
+- The Chromium fixture in hub-test.cjs passed with intercepted requests and
+  a test native port. It checked article sections, filtering, selection, stale
+  URLs, dynamic changes, an empty text input, refusal to overwrite, no submit,
+  and refusal on password, payment and CAPTCHA pages.
+- The compiled HubRequest client ran against a temporary HTTPS loopback
+  fixture with synthetic text. It received streamed chunks, handled HTTP 429,
+  blocked an HTTP 307 redirect and canceled before connecting. No real
+  provider account, network credentials or user documents were used.
+- Both existing Node suites passed for popup and Cast handling, dynamic
+  media, shadow content, embedded players, background visibility, PiP,
+  manual pause and end-of-playback behavior.
+- All 85 media tests passed in the Android Components selection. The first
+  Fenix run passed 249 of 251 tests. The two timeouts were in new reader
+  tests. Robolectric required draining main-looper posts from background
+  processing. After that test-only change all 12 Hub tests passed in isolation.
+  The combined rerun then passed all 251 tests across 22 suites. Together
+  with media, 336 JVM tests passed with no errors, failures or skips.
+- Tests exercised actual Compose tap, drag, edge clamping, hide, restore,
+  global disable, four panel layouts, minimize, expansion, retained draft,
+  private-tab isolation, cleanup and reduced viewport sizes in light and
+  dark Material themes. Reader tests used a fixture EngineSession. Translation
+  tests checked BrowserStore action results, site opt-out and consent review.
+  The agent test checked denied, paused and approved reads and local JSON.
+- Android SDK command-line lint found no issues on the Hub Kotlin sources
+  and compiled classes in a minimal API 26–37 harness. This is separate from
+  Fenix-wide Gradle lint. JavaScript and Python syntax and Git whitespace
+  checks passed.
+
+- Full Gradle `fenix:lintDebug` completed with a 5,100 MB heap. The last
+  run resumed after storage pressure, reusing 264 completed analysis outputs
+  from the identical source tree. No rules or findings were suppressed for
+  this change. Fenix sets abortOnError to false. The report lists four errors
+  and 26 warnings, plus 24 existing baseline exclusions. The four errors
+  are unused resources in the existing splash, wordmark and menu layouts
+  (fx_mobile_splashscreen_background, wordmark_text_height,
+  browser_menu_max_width and browser_menu_padding). No error points to the
+  Hub. Its 16 warnings cover 13 Kotlin extension suggestions, two configuration
+  size reads and one test assertion style. Future full lint runs need network
+  access to re-fetch temporary lint dependencies and sufficient scratch space.
+
+### Device and service checks remaining
+
+There was no attached Android device or emulator. Resized layouts do not
+replicate a physical keyboard, rotation, or live browser window. Before
+relying on the build, verify the following on the Pixel.
+
+1. Update over Build 9 and verify startup, home gestures, normal and private
+   groups, native menus and playback. Open and dismiss the bubble over a
+   website. Check taps through empty space, toolbar placement, the group
+   strip, keyboard, portrait/landscape, fullscreen, fonts and TalkBack.
+2. Drag to each edge, restart the app, switch tabs, long-press to hide and
+   restore via settings. Minimize during a request, resume, stop, close
+   the tab and verify that private history and drafts do not reappear.
+3. Exercise real Gecko native messaging, selection, text PDFs, scanned and
+   large PDFs, form safety, live navigation and translation downloads.
+   Compare a translated dynamic page with Original and check forms.
+4. Use a disposable provider key with nonsensitive data to verify Android
+   Keystore, endpoint isolation, streaming, errors, offline recovery, deletion,
+   memory, battery and request privacy. Do not send sensitive documents.

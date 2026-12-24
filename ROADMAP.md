@@ -43,3 +43,10 @@ Checked items describe source integration. See TESTING.md for actual test covera
       Never use Firefox's official credentials. No Sync support in this build.
 - [ ] Run lint and broader upstream tests in CI, performance and security review,
       battery benchmarks and Pixel installation/update tests. No hosted runner enabled.
+- [x] Add the draggable, per-tab AI Hub, four native overlays and settings.
+- [x] Integrate the Gecko reader, text PDFs on Android 15+, reviewed provider
+      streaming, step-by-step agent actions and Gecko page translation.
+- [ ] Verify on the Pixel with an approved provider, large documents, IME,
+      rotation, live pages, TalkBack and real translation language packs.
+- [ ] Evaluate local OCR for scanned PDFs and local generative models against
+      APK size, device support, privacy and resource use.
