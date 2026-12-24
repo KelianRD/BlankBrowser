@@ -1,0 +1,6 @@
+<resources>
+    <string name="blank_widget_label" translatable="false">Website</string>
+    <string name="blank_widget_description" translatable="false">Open a website in a new Blank Browser tab</string>
+    <string name="blank_pin_site" translatable="false">Pin to Blank home</string>
+    <string name="blank_unpin_site" translatable="false">Unpin from Blank home</string>
+</resources>

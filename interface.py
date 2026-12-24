@@ -25,6 +25,11 @@ def install(root):
     home=k/'home/HomeFragment.kt'
     change(home,'import org.mozilla.fenix.BrowserDirection','''import mozilla.components.browser.state.state.selectedOrDefaultSearchEngine
 import org.mozilla.fenix.BrowserDirection''')
+    if 'onSite = { url ->' not in home.read_text() and 'org.mozilla.fenix.home.ui.BlankHome(' in home.read_text():
+        # Migrate an already applied Build 10 overlay.
+        section(home, '            if (!appState.mode.isPrivate) {\n                org.mozilla.fenix.home.ui.BlankHome(',
+                '            } else Homepage(\n                state =', '            // Blank site migration\n')
+        home.write_text(home.read_text().replace('            // Blank site migration\n            } else Homepage(', '            Homepage('))
     change(home,'            Homepage(\n                state =','''            if (!appState.mode.isPrivate) {
                 org.mozilla.fenix.home.ui.BlankHome(
                     searching = appState.searchState.isSearchActive,
@@ -32,6 +37,15 @@ import org.mozilla.fenix.BrowserDirection''')
                     onSearch = { sessionControlInteractor.onNavigateSearch() },
                     onPrivate = { sessionControlInteractor.onPrivateModeButtonClicked(BrowsingMode.Private) },
                     onHistory = { sessionControlInteractor.onHistoryShowAllClicked() },
+                    onSite = { url ->
+                        if (!browsingModeManager.mode.isPrivate) {
+                            (requireActivity() as HomeActivity).openToBrowser(BrowserDirection.FromHome)
+                            requireComponents.useCases.fenixBrowserUseCases.loadUrlOrSearch(
+                                searchTermOrURL = url, newTab = !settings.enableHomepageAsNewTab,
+                                private = false, searchEngine = null,
+                            )
+                        }
+                    },
                     onRepeat = { term ->
                         val engine = requireComponents.core.store.state.search.selectedOrDefaultSearchEngine
                         if (engine != null && !browsingModeManager.mode.isPrivate) {
@@ -128,6 +142,7 @@ import androidx.compose.ui.platform.LocalConfiguration''')
     change(browser,'val HIDDEN_BY_DEFAULT_SECTION_IDS = setOf(TABS_CONTROLS_GROUP_ID)',
         'val HIDDEN_BY_DEFAULT_SECTION_IDS = emptySet<String>()')
     change(browser,'items = listOf(Back, Forward, Share, Refresh)', 'items = listOf(Back, Forward, Bookmark, Downloads, Refresh)')
+    browser.write_text(browser.read_text().replace('        val rest = listOf(', '        val rest =\n            listOf('))
     section(browser,'        val rest =\n            listOf(', '        return if (shouldShowNavigationItemsAtTheTop)', '''        val rest = listOf(
             MenuSectionConfiguration(TABS_CONTROLS_GROUP_ID, Row, listOf(NewTab, NewPrivateTab, TabGroup),
                 name = R.string.browser_menu_section_new_tab),
@@ -136,8 +151,8 @@ import androidx.compose.ui.platform.LocalConfiguration''')
                 name = R.string.browser_menu_section_library),
             MenuSectionConfiguration(READER_VIEW_GROUP_ID, Row, listOf(CustomizeReaderView)),
             MenuSectionConfiguration(TOOLS_GROUP_ID, Row,
-                listOf(Share, FindInPage, Translate, DesktopSite, AddToHomeScreen, Extensions,
-                    More(listOf(SummarizePage, MoveToNormalTabs, ReportBrokenSite, Shortcut, SaveToCollection,
+                listOf(Shortcut, Share, FindInPage, Translate, DesktopSite, AddToHomeScreen, Extensions,
+                    More(listOf(SummarizePage, MoveToNormalTabs, ReportBrokenSite, SaveToCollection,
                         OpenInApp, SaveAsPdf, Print))),
                 name = R.string.browser_menu_section_tools),
             MenuSectionConfiguration(ACCOUNTS_AND_SETTINGS_GROUP_ID, Row, listOf(Settings),
@@ -228,13 +243,31 @@ import androidx.compose.ui.platform.LocalConfiguration''')
             }
         }
     }''')
-    change(k/'components/Core.kt','                WebCompatFeature.install(it)','''                WebCompatFeature.install(it)
+    # Replace the entire group together. Independent insertions at the same anchor
+    # previously reinserted both extensions each time the overlay was applied.
+    core=k/'components/Core.kt'
+    content=core.read_text()
+    start=content.index('                WebCompatFeature.install(it)')
+    end=content.index('\n            }',start)
+    core.write_text(content[:start]+'''                WebCompatFeature.install(it)
+                it.installBuiltInWebExtension(
+                    id = "hub@blank.browser",
+                    url = "resource://android/assets/extensions/blank-hub/",
+                    onSuccess = { extension -> org.mozilla.fenix.hub.HubBridge.extension.value = extension },
+                    onError = { android.util.Log.w("Blank", "Reading bridge unavailable") },
+                )
                 it.installBuiltInWebExtension(
                     id = "playback@blank.browser",
                     url = "resource://android/assets/extensions/blank-playback/",
                     onSuccess = {},
                     onError = { android.util.Log.w("Blank", "Playback helper unavailable") },
-                )''')
+                )
+                it.installBuiltInWebExtension(
+                    id = "protection@blank.browser",
+                    url = "resource://android/assets/extensions/blank-protection/",
+                    onSuccess = {},
+                    onError = { android.util.Log.w("Blank", "Player and popup controls unavailable") },
+                )'''+content[end:])
     shutil.copytree(here/'playback',src/'main/assets/extensions/blank-playback',dirs_exist_ok=True)
 
     tests=src/'test/java/org/mozilla/fenix'
@@ -365,17 +398,6 @@ import androidx.compose.ui.platform.LocalConfiguration''')
 
     shutil.copy(here/'DefaultProtection.kt',k/'DefaultProtection.kt')
     shutil.copytree(here/'protection',src/'main/assets/extensions/blank-protection',dirs_exist_ok=True)
-    change(k/'components/Core.kt','''                    onError = { android.util.Log.w("Blank", "Playback helper unavailable") },
-                )
-            }''','''                    onError = { android.util.Log.w("Blank", "Playback helper unavailable") },
-                )
-                it.installBuiltInWebExtension(
-                    id = "protection@blank.browser",
-                    url = "resource://android/assets/extensions/blank-protection/",
-                    onSuccess = {},
-                    onError = { android.util.Log.w("Blank", "Player and popup controls unavailable") },
-                )
-            }''')
     change(k/'FenixApplication.kt','                    subscribeForNewAddonsIfNeeded(components.supportedAddonsChecker, extensions)',
         '''                    subscribeForNewAddonsIfNeeded(components.supportedAddonsChecker, extensions)
                     applicationScope.launch {
@@ -571,14 +593,6 @@ import org.mozilla.fenix.tabgroups.PrivateGroupFilters''')
         dest.mkdir(exist_ok=True)
         shutil.copy(path,dest/path.name)
     shutil.copytree(here/'hub/bridge',src/'main/assets/extensions/blank-hub',dirs_exist_ok=True)
-    change(k/'components/Core.kt','                WebCompatFeature.install(it)',
-        '''                WebCompatFeature.install(it)
-                it.installBuiltInWebExtension(
-                    id = "hub@blank.browser",
-                    url = "resource://android/assets/extensions/blank-hub/",
-                    onSuccess = { extension -> org.mozilla.fenix.hub.HubBridge.extension.value = extension },
-                    onError = { android.util.Log.w("Blank", "Reading bridge unavailable") },
-                )''')
     change(k/'browser/BaseBrowserFragment.kt','        initializeUI(view)\n\n        appLinksFeature.set(',
         '''        initializeUI(view)
         if (this is BrowserFragment && customTabSessionId == null) {
@@ -621,3 +635,44 @@ import org.mozilla.fenix.tabgroups.PrivateGroupFilters''')
     }
 
     internal fun processAction(action: TabListAction) {''')
+
+    sites = here/'sites'
+    for path in sites.glob('*.kt'):
+        dest = (tests if path.name.endswith('Test.kt') else k)/'sites'
+        dest.mkdir(exist_ok=True)
+        shutil.copy(path, dest/path.name)
+    for name in ['xml', 'layout', 'values']:
+        dest = src/'main/res'/name/'blank_site_widget.xml'
+        shutil.copy(sites/({'xml':'widget','values':'strings'}.get(name,name)+'.xml'), dest)
+    change(manifest, '    </application>', '''        <receiver android:name="org.mozilla.fenix.sites.SiteWidget"
+            android:exported="false" android:label="@string/blank_widget_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/blank_site_widget" />
+        </receiver>
+        <activity android:name="org.mozilla.fenix.sites.SiteWidgetConfig"
+            android:exported="true" android:theme="@style/NormalTheme"
+            android:windowSoftInputMode="adjustResize" android:label="@string/blank_widget_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <activity android:name="org.mozilla.fenix.sites.SiteWidgetOpen"
+            android:exported="false" android:theme="@style/Theme.Transparent"
+            android:excludeFromRecents="true" android:taskAffinity="" />
+    </application>''')
+    change(k/'components/menu/MenuItemProvidersFactory.kt',
+        '                    areShortcutsEnabled = settings.showTopSitesFeature,',
+        '''                    areShortcutsEnabled = target == MenuTarget.BrowserTab && !appStore.state.mode.isPrivate,''')
+    pin=k/'home/topsites/ShortcutMenuItemProvider.kt'
+    change(pin, '                        areShortcutsEnabled && target.browserSessionFrom(browserStore.state) != null',
+        '''                        areShortcutsEnabled && target.browserSessionFrom(browserStore.state)?.let { tab ->
+                            !tab.content.private && tab.getTabUrl()?.let { org.mozilla.fenix.sites.siteUrl(it) } != null
+                        } == true''')
+    change(pin,'        val title = tab.content.title',
+        '''        if (tab.content.private || org.mozilla.fenix.sites.siteUrl(url) == null) return
+        val title = tab.content.title''')
+    change(pin,'R.string.browser_menu_add_to_shortcuts','R.string.blank_pin_site')
+    change(pin,'R.string.browser_menu_remove_from_shortcuts','R.string.blank_unpin_site')
+    section(pin,'        // Removing a shortcut also deletes','        menu.dismiss()', '''        // Unpin only the saved entry. Keep browsing history intact.
+        val storage = pinnedSiteStorage
+        applicationScope.async { storage.removePinnedSite(shortcut) }.await()
+
+''')

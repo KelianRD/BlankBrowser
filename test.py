@@ -24,13 +24,13 @@ assert any({'http','https'} <= {x.get(attr+'scheme') for x in f.findall('data')}
            'android.intent.category.BROWSABLE' in {x.get(attr+'name') for x in f.findall('category')}
            for f in app.iter('intent-filter'))
 print('Defaults, sign-in guard and merged manifest passed')
-assert manifest.get(attr+'versionCode')=='10'
+assert manifest.get(attr+'versionCode')=='11'
 src=root/'mobile/android/fenix/app/src'
 glyph=src/'debug/res/drawable/ic_launcher_foreground.xml'
 assert (src/'debug/res/drawable/ic_splash_logo.xml').read_bytes()==glyph.read_bytes()
 assert 'StrictModeManager(\n            org.mozilla.fenix.BuildConfig.DEBUG,' in (k/'components/Components.kt').read_text()
 assert 'boolean DEBUG = false;' in (base/'generated/source/buildConfig/debug/org/mozilla/fenix/BuildConfig.java').read_text()
-print('Build 10 splash and StrictMode settings passed')
+print('Build 11 splash and StrictMode settings passed')
 report=next(a for a in app.findall('activity') if a.get(attr+'name')=='org.mozilla.fenix.StartupReport')
 assert report.get(attr+'process')==':startup_report'
 shortcuts=ET.parse(src/'debug/res/xml/shortcuts.xml')
@@ -99,3 +99,19 @@ with ZipFile(base/'outputs/apk/debug/fenix-arm64-v8a-debug.apk') as apk:
     for name in ['manifest.json','hub.js']:
         assert apk.read('assets/extensions/blank-hub/'+name)==(Path(__file__).parent/'hub/bridge'/name).read_bytes()
 print('AI Hub integration and packaged bridge verified')
+widget = next(w for w in app.findall('receiver') if w.get(attr+'name')=='org.mozilla.fenix.sites.SiteWidget')
+assert widget.get(attr+'exported')=='false'
+assert widget.find('meta-data').get(attr+'resource')=='@xml/blank_site_widget'
+assert any(a.get(attr+'name')=='android.appwidget.action.APPWIDGET_UPDATE' for a in widget.iter('action'))
+definition=ET.parse(src/'main/res/xml/blank_site_widget.xml').getroot()
+assert definition.get(attr+'targetCellWidth')==definition.get(attr+'targetCellHeight')=='1'
+assert definition.get(attr+'updatePeriodMillis')=='0'
+assert any(a.get(attr+'name')==definition.get(attr+'configure') and a.get(attr+'exported')=='true' for a in app.findall('activity'))
+assert any(a.get(attr+'name')=='org.mozilla.fenix.sites.SiteWidgetOpen' and a.get(attr+'exported')=='false' for a in app.findall('activity'))
+assert 'listOf(Shortcut, Share' in (k/'components/menu/configuration/BrowserMenuConfiguration.kt').read_text()
+assert 'PinnedSites(onSite)' in (k/'home/ui/BlankHome.kt').read_text()
+assert 'removeTopSites' not in (k/'home/topsites/ShortcutMenuItemProvider.kt').read_text()
+print("Direct website widget registration, sizing, normal home pins and unpin checks passed")
+core=(k/'components/Core.kt').read_text()
+assert all(core.count('id = "'+addon+'@blank.browser"')==1 for addon in ['hub','playback','protection'])
+print("Existing built-in extensions registered once each")

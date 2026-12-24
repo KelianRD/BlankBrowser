@@ -389,3 +389,38 @@ relying on the build, verify the following on the Pixel.
 4. Use a disposable provider key with nonsensitive data to verify Android
    Keystore, endpoint isolation, streaming, errors, offline recovery, deletion,
    memory, battery and request privacy. Do not send sensitive documents.
+
+## Build 11 (1.0.11)
+
+- The incremental Gradle ARM64 assembly completed in 5m38s. Package
+  com.blank.browser has versionCode 11. The APK contains 160,379,702 bytes
+  with SHA-256 `cca056d74c9037bb76d25557f077e06be41533f21295fca8b4bea9cf9c6f0845`.
+  Build 10 and Build 11 have identical signing certificate digests.
+- The packaged manifest and aapt2 XML tree confirm the separate Website
+  widget, configuration activity, private tap handler, icon layout, 1×1 cell
+  dimensions and no periodic updates. Native verification passed for all
+  23 ARM64 libraries, 16 KiB alignment, paired engine assets and 1,281
+  GeckoView classes. Compiled Core bytecode registers each built-in Blank
+  extension once.
+- The full selected Fenix run passed all 260 tests across 23 suites, with no
+  skips, failures or errors. Two successive applications of the final overlay
+  produced identical hashes for the changed Fenix screens, manifest, Core,
+  widget files and site sources.
+- All nine SiteTest cases passed under Robolectric. The tests covered saved
+  widget records, separate tap intents, image fallback, address validation,
+  real browser tab additions and URL load actions, native pin storage,
+  home tiles, pin editing and exclusion of private tab menu actions. The
+  engine boundary was intercepted for navigation. The initial assertion
+  about tile size needed the Compose bounds edges instead of width and
+  height properties. That correction was test-only.
+- The Node fixtures for the Hub bridge, background playback and popup/Cast
+  protections passed.
+
+### Pixel checks remaining
+
+No Android device or launcher was connected. Place two widgets with different
+addresses, tap the first repeatedly with Blank already open, then try cold
+launch and a device restart. Verify live favicons, site-specific icon discovery,
+the fallback artwork, accessibility and widget removal or reconfiguration.
+Check direct pinning and long-press editing in normal mode. Confirm that
+pin changes do not affect existing Android widgets or the private homepage.

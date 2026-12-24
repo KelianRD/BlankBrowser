@@ -89,3 +89,14 @@
   on-device Gecko page translation, optional AI analysis and translation.
 * Add a local command planner with separate permissions and approval on each
   step. There is no model-driven script execution or automated submission.
+
+# Build 11 (1.0.11)
+
+* Add an Android 1×1 Website widget. Configure each one independently with
+  a web address or a pinned site. Each tap opens a fresh tab.
+* Add a square pinned-site grid above recent searches, direct pin and unpin
+  actions in the regular page menu and long-press editing on the homepage.
+* Use Blank artwork when an icon is missing or the browser would generate
+  a letter avatar. Keep history when removing a pin.
+* Keep the existing Hub, playback and protection registration stable across
+  repeated applications of the build overlay.

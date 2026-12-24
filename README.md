@@ -7,7 +7,7 @@ It is an experimental developer build. Sync is unavailable.
 
 ## Pixel installation
 
-Transfer BlankBrowser-10.apk to the phone. If you have Build 9, leave it installed
+Transfer BlankBrowser-11.apk to the phone. If you have Build 10, leave it installed
 and accept the update prompt to keep your data. Open it in Files, allow installation
 from that source when Android prompts, tap Install, then revoke the source
 permission. Keep Play Protect enabled. To make it the default, open Settings →
@@ -18,6 +18,27 @@ Read [test coverage](TESTING.md), [implementation checklist](ROADMAP.md)
 and [build notes](BUILD.md). The repository stores the source changes as an
 overlay on pinned Firefox sources. The personal APK and private signing
 material are excluded from this public repository.
+
+## Websites on Android and in Blank
+
+Long-press an empty space on the Android home screen, choose **Widgets →
+Blank Browser → Website**, and place the 1×1 widget. Enter a web address
+or choose one of your pinned sites. Tap **Save widget**. Each tap opens
+the saved URL directly in a new tab, even if it is already open. The
+browser's private external link setting applies. Add another widget for
+each additional site. Launchers that support widget reconfiguration can
+change the address later.
+
+In a normal tab choose **⋮ → Pin to Blank home** or use **+ Pin site**
+on the Blank homepage. Tap a square to visit it. Long-press to edit its name
+or address, or to unpin it. Pins are separate from recent searches and
+Android widgets. Removing a pin keeps browsing history and existing widgets.
+
+Only HTTP and HTTPS addresses are accepted. Bare domains use HTTPS. Blank
+looks for icons known to the browser and common favicon locations on the
+site. If no usable icon is available, the Blank mark appears. A normal
+visit can reveal a custom site icon that was unavailable during setup.
+The launcher can display the widget and website name outside the browser.
 
 ## Build 9
 
@@ -58,7 +79,7 @@ process clears the private groups. Normal groups remain separate.
 
 ### Home
 
-Below the Blank mark and search bar, tap a square to repeat one of your four
+Below pinned sites, tap a recent-search square to repeat one of your four
 most recent distinct searches from the last 30 days. Google is the initial preference where available.
 Your selected engine and history suggestion preferences still apply. The private
 home page keeps its own controls and never displays this list.

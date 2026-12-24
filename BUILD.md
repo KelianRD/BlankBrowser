@@ -52,11 +52,11 @@ compile output before DEX generation. verify.sh compares all runtime class
 files and checks build markers inside the APK. Review the class count and
 markers when rebasing. This pin does not imply official Firefox distribution.
 
-## Build 10 checks
+## Build 11 checks
 
 The base overlay calls interface.py to apply the Fenix and Android Components
 changes and install the playback assets. The signed output is copied to
-`/workspace/shared/downloads/BlankBrowser-10.apk` after verification.
+`/workspace/shared/downloads/BlankBrowser-11.apk` after verification.
 Use `bash unit.sh` for the selected Fenix JVM tests, `bash unit.sh media`
 for the Android Components media tests and `node playback-test.cjs` for
 simulated page visibility changes. Stop the assembly Gradle daemon with
@@ -84,3 +84,9 @@ After assembling, use the activated environment and run
 `python3 hub-transport-test.py`. It loads the compiled client and cached
 JVM dependencies. The fixture uses an ephemeral TLS certificate for a
 loopback server and a test-only trust store. It needs no provider account.
+
+Build 11 uses the upstream `-PbenchmarkTest` switch for ARM64-only split
+generation. The requested task remains `fenix:assembleDebug` with the
+existing application ID and signing configuration. Widget and pin sources
+and resources are staged from sites/ by interface.py. The widget uses
+Android RemoteViews and the existing Gecko/Fenix tab and favicon services.

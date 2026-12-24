@@ -50,3 +50,7 @@ Checked items describe source integration. See TESTING.md for actual test covera
       rotation, live pages, TalkBack and real translation language packs.
 - [ ] Evaluate local OCR for scanned PDFs and local generative models against
       APK size, device support, privacy and resource use.
+- [x] Add an Android website widget with independent URLs, icons and direct new tabs.
+- [x] Add normal-mode homepage pins with site icons, editing and history-safe removal.
+- [ ] Verify widget placement, reconfiguration, cold startup, launcher icon sizing,
+      offline fallback and device restart on the Pixel.

@@ -27,6 +27,7 @@ import mozilla.components.lib.state.ext.observeAsComposableState
 import mozilla.components.ui.icons.R as iconsR
 import org.mozilla.fenix.R
 import org.mozilla.fenix.ext.components
+import org.mozilla.fenix.sites.PinnedSites
 
 internal fun recentTerms(terms: List<Pair<Long, String?>>): List<String> =
     terms.sortedByDescending { it.first }.asSequence()
@@ -41,6 +42,7 @@ internal fun BlankHome(
     onRepeat: (String) -> Unit,
     onPrivate: () -> Unit,
     onHistory: () -> Unit,
+    onSite: (String) -> Unit,
 ) {
     val components = LocalContext.current.components
     val settings = components.settings
@@ -58,7 +60,7 @@ internal fun BlankHome(
     }
     LaunchedEffect(searching) { onVisibility(!searching) }
     if (searching) return
-    BlankHomeContent(engine?.name, terms, onSearch, onRepeat, onPrivate, onHistory)
+    BlankHomeContent(engine?.name, terms, onSearch, onRepeat, onPrivate, onHistory) { PinnedSites(onSite) }
 }
 
 @Composable
@@ -69,6 +71,7 @@ internal fun BlankHomeContent(
     onRepeat: (String) -> Unit,
     onPrivate: () -> Unit,
     onHistory: () -> Unit,
+    pinned: @Composable () -> Unit = {},
 ) {
     val openPrivate by rememberUpdatedState(onPrivate)
     val openHistory by rememberUpdatedState(onHistory)
@@ -109,7 +112,9 @@ internal fun BlankHomeContent(
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            pinned()
+            if (terms.isNotEmpty()) Spacer(Modifier.height(14.dp))
+            if (terms.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(4) { index ->
                     val term = terms.getOrNull(index)
                     if (term == null) {
@@ -134,7 +139,7 @@ internal fun BlankHomeContent(
                 }
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(80.dp))
     }
 }
 

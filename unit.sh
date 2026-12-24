@@ -24,6 +24,7 @@ else
         --tests "org.mozilla.fenix.BlankProtectionTest"
         --tests "org.mozilla.fenix.BlankTabsTest"
         --tests "org.mozilla.fenix.hub.HubTest"
+        --tests "org.mozilla.fenix.sites.SiteTest"
         --tests "org.mozilla.fenix.browser.PrivateGroupLinkTest"
         --tests "org.mozilla.fenix.browser.TabGroupContextMenuCandidateTest"
         --tests "org.mozilla.fenix.browser.menu.NewTabMenuItemProviderTest"
@@ -34,4 +35,4 @@ else
         --tests "org.mozilla.fenix.tabgroups.strip.TabGroupsStripContentTest"
     )
 fi
-gradle --offline --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx2700m -Xms512m -XX:+UseG1GC -XX:ActiveProcessorCount=2" --no-configuration-cache -I "$R/blank.gradle" "${suite[@]}"
+gradle -PbenchmarkTest --offline --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx2700m -Xms512m -XX:+UseG1GC -XX:ActiveProcessorCount=2" --no-configuration-cache -I "$R/blank.gradle" "${suite[@]}"
